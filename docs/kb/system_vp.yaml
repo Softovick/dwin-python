@@ -1,0 +1,557 @@
+meta:
+  source: T5L_DGUS_V2.8.pdf
+  section: "5.1 System Variable Interface (0x0000-0x0FFF), plus 5.2 pointer"
+  extracted: "2026-11-01"
+  lines: "2131-3815"
+  conventions:
+    - "len is in words (2 bytes); a range entry covers [vp, vp+len-1]."
+    - "D<n> in the source denotes byte n of the data block counted from the most significant byte: for an N-byte block D(N-1) is the byte at offset 0."
+    - "Byte offsets below are given as off (byte offset inside the block) and bits (bit slice inside that 16-bit word, when the source splits a word)."
+  caveats:
+    - "Source length column is wrong for 0x8A-0x91 (says 10, range is 8), 0x94-0x9B (says 9, range is 8), 0xA4-0xA9 (says 8, range is 6), 0xE8-0xEF (says 14, range is 8) and 0x600-0xEFF (says 2404, range is 2304). Range lengths are used here."
+    - "0x00B0's precaution example omits the 0x5AA5 access key (writes 0000 in its place); the layout below follows the documented field list."
+    - "0x00A2-0x00A3 are not listed at all in the source table (between 0x00A0 and 0x00A4); treat them as undefined."
+    - "0x001A is listed as TP key status in the library wish-list but chapter 5 documents 0x1A-0x30 as Reserved only."
+
+registers:
+  - vp: 0x0000
+    name: Reserved
+    len: 4
+    rw: "-"
+    desc: "Undefined (0x0000-0x0003)."
+
+  - vp: 0x0004
+    name: System_Reset
+    len: 2
+    rw: W
+    desc: "Write 0x55AA 5AA5 to reset the T5L CPU once; equivalent to power off (all data cleared)."
+    example: "5A A5 07 82 00 04 55 AA 5A A5"
+    notes: "Also used to reboot after a 0x00AA flash write completes."
+
+  - vp: 0x0006
+    name: OS_Update_CMD
+    len: 2
+    rw: W
+    desc: "Download/update the user OS (8051) program into on-chip NOR flash via UART2."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to enable one DWIN OS program update; cleared after the CPU finishes"}
+      - {name: file_type, offset: 1, bits: "7:0", desc: "0x10 = DWIN OS program starting at 0x1000, 28KB per update; 0xA5 = 8051 code, 64KB per update"}
+      - {name: sram_addr, offset: 2, len: 2, desc: "start address of the SRAM area used to save/update the program (D1:D0); must be even"}
+    notes: "DWIN OS Builder performs this download over UART2 after compiling."
+
+  - vp: 0x0008
+    name: NOR_FLASH_RW_CMD
+    len: 4
+    rw: W
+    desc: "Read/write the NOR flash database (LIB) through the variable space."
+    fields:
+      - {name: mode, offset: 0, bits: "15:8", desc: "0x5A = read, 0xA5 = write; cleared after the operation"}
+      - {name: flash_addr, offset: 1, len: 3, desc: "NOR flash head address (D6:D4), even, 0x000000-0x03FFFE, 256 KWords"}
+      - {name: rw_addr, offset: 4, len: 2, desc: "data variable space head address (D3:D2); must be even"}
+      - {name: rw_len, offset: 6, len: 2, desc: "read/write length in words (D1:D0); must be even"}
+    example: "5A A5 0B 82 0008 A5 00 0002 1002 0002 (write 2 words of 0x1002 to flash 0x000002)"
+    notes: "Poll D7 until it is cleared before issuing the next operation, otherwise logic disorder; other commands need an appropriate delay after a read/store."
+
+  - vp: 0x000C
+    name: UART2_configuration
+    len: 2
+    rw: W
+    desc: "Real-time modification of the UART2 baud rate and frame CRC switch."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to configure once; the OS core changes it to 0xA5 after processing"}
+      - {name: crc_enable, offset: 1, bits: "7", desc: "frame CRC check: 1 = on, 0 = off"}
+      - {name: reserved_mode, offset: 1, bits: "6:0", desc: "reserved, write 0"}
+      - {name: baud_div, offset: 2, bits: "15:0", desc: "baud divisor (D1:D0) = CPU main frequency / (64 * baud rate)"}
+    example: "5A A5 07 82 000C 5A00 0150 (115200 -> 9600 at 206.4384MHz)"
+    notes: "9600 -> 0x0150, 115200 -> 0x001C. Values are not saved on power off. Enabling CRC makes the display append CRC16 to its replies and expect it in requests."
+
+  - vp: 0x000E
+    name: Ver_App
+    len: 1
+    rw: R
+    desc: "Application software version word (upper half of the 2-word version block read from 0x000E)."
+    fields:
+      - {name: reserved, offset: 0, bits: "15:8", desc: "0x00"}
+      - {name: ctp_driver_version, offset: 1, bits: "7:0", desc: "CTP driver software version"}
+    example: "5A A5 04 43 000E 02 -> 5A A5 08 83 000E 02 00 41 61 21"
+
+  - vp: 0x000F
+    name: Ver
+    len: 1
+    rw: R
+    desc: "GUI and DWIN OS software version; also the standard link check used after a baud rate change."
+    fields:
+      - {name: gui_version, offset: 0, bits: "15:8", desc: "GUI software version"}
+      - {name: os_version, offset: 1, bits: "7:0", desc: "DWIN OS software version"}
+    example: "5A A5 04 83 000F 01 -> 5A A5 06 83 000F 01 61 21"
+
+  - vp: 0x0010
+    name: RTC
+    len: 4
+    rw: R/W
+    desc: "Real-time clock. Without RTC hardware the user may write it."
+    fields:
+      - {name: year, offset: 0, bits: "15:8", desc: "0-0x63 (2000-based; first two digits auto-identified)"}
+      - {name: month, offset: 1, bits: "7:0", desc: "0-0x0C"}
+      - {name: day, offset: 2, bits: "15:8", desc: "0-0x1F"}
+      - {name: week, offset: 3, bits: "7:0", desc: "0-0x6 (displayed as an English name)"}
+      - {name: hour, offset: 4, bits: "15:8", desc: "0-0x17"}
+      - {name: minute, offset: 5, bits: "7:0", desc: "0-0x3B"}
+      - {name: second, offset: 6, bits: "15:8", desc: "0-0x3B"}
+      - {name: undefined, offset: 7, bits: "7:0", desc: "undefined"}
+    example: "5A A5 0B 82 0010 13 0A 01 00 0B 0C 0D 00 (2019-10-01 11:12:13 SUN); read 5A A5 04 83 0010 04"
+    notes: "All fields are HEX."
+
+  - vp: 0x0014
+    name: PIC_Now
+    len: 1
+    rw: R
+    desc: "ID of the page currently displayed."
+    example: "5A A5 04 83 0014 01 -> 5A A5 06 83 0014 01 0007 (page 07)"
+
+  - vp: 0x0015
+    name: GUI_Status
+    len: 1
+    rw: R
+    desc: "GUI kernel status feedback at millisecond level: 0x0000 = free, 0x0001 = processing 13.bin / 14.bin."
+    notes: "Lets an OS program detect that the GUI kernel is busy."
+
+  - vp: 0x0016
+    name: TP_Status
+    len: 4
+    rw: R/W
+    desc: "Touch panel coordinate/state feedback block, updated on every touch."
+    fields:
+      - {name: update_mark, offset: 0x00, bits: "15:8", desc: "0x5A = touch data updated; any other value = coordinates not updated"}
+      - {name: tp_state, offset: 0x00, bits: "7:0", desc: "0x00 = release, 0x01 = first press, 0x02 = lift, 0x03 = pressing"}
+      - {name: x, offset: 0x02, bits: "15:0", desc: "X coordinate"}
+      - {name: y, offset: 0x04, bits: "15:0", desc: "Y coordinate"}
+      - {name: zero, offset: 0x06, bits: "15:0", desc: "0x0000"}
+    example: "5A A5 04 83 0016 03 -> 5A A5 0A 83 00 16 03 5A 02 02 55 00 E5 (X=0x0255, Y=0x00E5, lifted); reset: 5A A5 05 82 0016 0000"
+    notes: "Chapter 5 documents only the 0x83 read reply and the mark reset - no display-pushed upload frame for 0x0016 is specified. The user may write any value other than 0x5A to D15:8 as a consumed marker; until the next touch the mark is not updated again."
+
+  - vp: 0x001A
+    name: Reserved
+    len: 23
+    rw: "-"
+    desc: "Undefined (0x001A-0x0030)."
+
+  - vp: 0x0031
+    name: LED_Now
+    len: 1
+    rw: R
+    desc: "Current backlight brightness and AD refresh mark."
+    fields:
+      - {name: ad_updated, offset: 0, bits: "15:8", desc: "0x5A = backlight brightness AD0-AD7 instant value is updated"}
+      - {name: brightness, offset: 1, bits: "7:0", desc: "current backlight brightness, 0x00-0x64"}
+    example: "5A A5 04 83 0031 01 -> 5A A5 06 83 00 31 01 5A 64"
+
+  - vp: 0x0032
+    name: AD0_AD7_Instantaneous
+    len: 8
+    rw: R
+    desc: "Instantaneous AD0-AD7 values, one word per AD (word n = ADn)."
+    notes: "Resolution is set by CFG 0x06.2. 12-bit: voltage = AD * 3300 / 4095 mV. 16-bit: voltage = AD * 3300 / 65520 mV."
+
+  - vp: 0x003A
+    name: Reserved
+    len: 64
+    rw: "-"
+    desc: "Undefined (0x003A-0x0079)."
+
+  - vp: 0x007A
+    name: LCD_HOR
+    len: 1
+    rw: R
+    desc: "Horizontal resolution of the screen."
+    example: "5A A5 04 83 007A 01 -> 5A A5 06 83 00 7A 01 01 E0"
+
+  - vp: 0x007B
+    name: LCD_VER
+    len: 1
+    rw: R
+    desc: "Vertical resolution of the screen."
+    example: "5A A5 04 83 007B 01 -> 5A A5 06 83 00 7B 01 01 10"
+
+  - vp: 0x007C
+    name: Reserved
+    len: 4
+    rw: "-"
+    desc: "Undefined (0x007C-0x007F)."
+
+  - vp: 0x0080
+    name: System_Config
+    len: 2
+    rw: R/W
+    desc: "Runtime view/setting of the CFG 0x05 system configuration; writes are not saved on power off."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to enable one parameter configuration; cleared after the operation"}
+      - {name: tp_sensitivity, offset: 1, bits: "7:0", desc: "touch panel sensitivity configuration value, read only"}
+      - {name: tp_mode, offset: 2, bits: "7:0", desc: "touch panel mode configuration value, read only"}
+      - {name: serial_crc, offset: 3, bits: "7", desc: "serial port CRC check: 0 = off, 1 = on, read only"}
+      - {name: reserved6, offset: 3, bits: "6", desc: "reserved, write 0"}
+      - {name: load_22_file, offset: 3, bits: "5", desc: "power on load 22 file to initialize variable space: 1 = load, 0 = unload, read only"}
+      - {name: auto_upload, offset: 3, bits: "4", desc: "variable automatic upload: 1 = on, 0 = off, read and write"}
+      - {name: tp_audio, offset: 3, bits: "3", desc: "touch panel audio control: 1 = on, 0 = off, read and write"}
+      - {name: tp_backlight_standby, offset: 3, bits: "2", desc: "touch panel backlight standby control: 1 = on, 0 = off, read and write"}
+      - {name: orientation, offset: 3, bits: "1:0", desc: "display direction: 00 = 0 deg, 01 = 90 deg, 10 = 180 deg, 11 = 270 deg, read and write"}
+    example: "5A A5 04 83 0080 02 -> 5A A5 08 83 00 80 02 00 14 1038; write 5A A5 07 82 0080 5A 00 00 30 (audio off) / 38 (audio on)"
+
+  - vp: 0x0082
+    name: LED_Config
+    len: 2
+    rw: W
+    desc: "Backlight standby / direct brightness control."
+    fields:
+      - {name: on_brightness, offset: 0, bits: "15:8", desc: "turn-on brightness, 0x00-0x64; when standby control is off this is the plain brightness interface"}
+      - {name: off_brightness, offset: 1, bits: "7:0", desc: "turn-off (standby) brightness, 0x00-0x64"}
+      - {name: open_time, offset: 2, bits: "15:0", desc: "delay before the transition, unit 10 ms"}
+    example: "5A A5 07 82 0082 6432 03E8 (10 s later the backlight drops to 0x32); 5A A5 05 82 0082 0A** (set brightness 0x0A directly)"
+    notes: "The first physical touch after the standby period only wakes the backlight and is consumed."
+
+  - vp: 0x0084
+    name: PIC_Set
+    len: 2
+    rw: R/W
+    desc: "Switch the background page to a picture ID of the background ICL file."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to enable one page operation; cleared by the CPU after processing"}
+      - {name: mode, offset: 1, bits: "7:0", desc: "processing mode: 0x01 = page switch, 0x02 = reserved/unsupported"}
+      - {name: pic_id, offset: 2, bits: "15:0", desc: "picture ID inside the background ICL file"}
+    example: "5A A5 07 82 0084 5A01 0001"
+    notes: "A non-existent picture ID makes the instruction a no-op, not an error."
+
+  - vp: 0x0086
+    name: PWM0_Set
+    len: 2
+    rw: R/W
+    desc: "Configure the PWM0 carrier frequency and resolution."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to enable one PWM0 setting; cleared by the CPU after processing"}
+      - {name: divider, offset: 1, bits: "7:0", desc: "frequency division coefficient"}
+      - {name: precision, offset: 2, bits: "15:0", desc: "PWM0 precision (upper limit value)"}
+    example: "5A 01 20 42 (divider 1, upper limit 8258 -> 100 kHz, 13-bit resolution)"
+    notes: "carrier = 825.7536 MHz / (divider * precision). The source's PWM0 example wrongly names 0x0088 and 0x0093; duty must be written to 0x0092."
+
+  - vp: 0x0088
+    name: PWM1_Set
+    len: 2
+    rw: R/W
+    desc: "Configure the PWM1 carrier frequency and resolution."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to enable one PWM1 setting; cleared by the CPU after processing"}
+      - {name: divider, offset: 1, bits: "7:0", desc: "frequency division coefficient"}
+      - {name: precision, offset: 2, bits: "15:0", desc: "PWM1 precision (upper limit value)"}
+    example: "5A 01 20 42 -> 100 kHz, 13-bit resolution"
+    notes: "carrier = 825.7536 MHz / (divider * precision). Duty value = high-level ratio * upper limit, written to 0x0093."
+
+  - vp: 0x008A
+    name: Reserved
+    len: 8
+    rw: "-"
+    desc: "Undefined (0x008A-0x0091); the source length column says 10."
+
+  - vp: 0x0092
+    name: PWM0_Out
+    len: 1
+    rw: R/W
+    desc: "PWM0 duty: high-level width, 0x0000 - PWM0 precision."
+
+  - vp: 0x0093
+    name: PWM1_Out
+    len: 1
+    rw: R/W
+    desc: "PWM1 duty: high-level width, 0x0000 - PWM1 precision."
+
+  - vp: 0x0094
+    name: Reserved
+    len: 8
+    rw: "-"
+    desc: "Undefined (0x0094-0x009B); the source length column says 9."
+
+  - vp: 0x009C
+    name: RTC_Set
+    len: 4
+    rw: W
+    desc: "RTC rewrite entry (needs hardware RTC): 0x009C = 0x5AA5 arms the write, 0x009D-0x009F carry year/month/day/hour/minute/second."
+    fields:
+      - {name: key_hi, offset: 0, bits: "15:8", desc: "0x5A of the 0x5AA5 enable key"}
+      - {name: key_lo, offset: 1, bits: "7:0", desc: "0xA5 of the 0x5AA5 enable key"}
+      - {name: year, offset: 2, bits: "15:8", desc: "year"}
+      - {name: month, offset: 3, bits: "7:0", desc: "month"}
+      - {name: day, offset: 4, bits: "15:8", desc: "day"}
+      - {name: hour, offset: 5, bits: "7:0", desc: "hour"}
+      - {name: minute, offset: 6, bits: "15:8", desc: "minute"}
+      - {name: second, offset: 7, bits: "7:0", desc: "second"}
+    notes: "All values HEX. Touch workflow: key value 0x5AA5 on 0x009C plus 6 entry controls on the high/low byte of 0x009D-0x009F, then press Save."
+
+  - vp: 0x00A0
+    name: WAE_Music_Play_Set
+    len: 2
+    rw: R/W
+    desc: "WAE music playback setting, or buzzer time in buzzer mode."
+    fields:
+      - {name: segment_id, offset: 0, bits: "15:8", desc: "segment ID of this playback, 0x00-0xFF (file location from CFG 0x07)"}
+      - {name: segment_count, offset: 1, bits: "7:0", desc: "number of playing segments, fixed 0x01, cleared after DGUS processing; buzzer mode: buzz time in 8 ms units"}
+      - {name: volume, offset: 2, bits: "15:8", desc: "volume, unit 1/64, initial 0x40 (100%)"}
+      - {name: status, offset: 3, bits: "7:0", desc: "feedback: 0x00 = stop, 0x01 = pause, 0x02 = playing"}
+    example: "5A A5 05 82 00A0 007D (buzzer sounds 1 second); 5A A5 07 82 00A0 03 01 40 00 (play segment 1 of WAE 03 at 100%)"
+    notes: "D0 is read only; write 0x00. Buzzer vs music is selected by CFG 0x05 bit 6."
+
+  - vp: 0x00A4
+    name: Reserved
+    len: 6
+    rw: "-"
+    desc: "Undefined (0x00A4-0x00A9); the source length column says 8."
+
+  - vp: 0x00AA
+    name: External_16M_FLASH_operation
+    len: 6
+    rw: R/W
+    desc: "External 16 MB SPI NOR flash / NAND operations in 32 KB blocks (ICL, font copy, CRC, NAND)."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to start one operation; cleared after the CPU finishes"}
+      - {name: mode, offset: 1, bits: "7:0", desc: "0x02 write 32KB block, 0x03 font copy, 0x04 write 4KB blocks to NAND, 0x05 NAND CRC, 0x06 NAND copy, 0x10 read SPI NOR"}
+      - {name: block_or_lib_id, offset: 2, bits: "15:8", desc: "mode 0x02: high byte of the 32KB block address 0x0000-0x01FF; mode 0x10: font library ID 0x10-0x1F; mode 0x04: NAND address high byte"}
+      - {name: addr_lo, offset: 3, bits: "7:0", desc: "mode 0x02: low byte of the 32KB block address; mode 0x10: low byte of the in-library word address; mode 0x04: NAND address"}
+      - {name: var_addr, offset: 4, bits: "15:0", desc: "first address of the data variable space holding the data; must be even"}
+      - {name: delay_or_len, offset: 6, bits: "15:0", desc: "mode 0x02: delay before the next write in 1 ms units (DGUS refresh pauses); mode 0x10: read length in words"}
+      - {name: nand_tail, offset: 8, len: 4, desc: "mode-dependent tail: block count / CRC result / copy count, otherwise 0x00000000"}
+    example: "5A A5 0F 82 00AA 5A 02 01 00 80 00 00 14 00 00 00 00 (write block 0x0100 from RAM 0x8000, 20 ms gap); read status 5A A5 04 83 00AA 01 -> 5A 02 busy / 00 02 done"
+    notes: "DGUS refresh stops during the delay wait. Font size 256 KB per ID for 0x00-0xBF, 8 MB for 0xC0-0xFF in NAND copy mode."
+
+  - vp: 0x00B0
+    name: Touch_Instruction_Access
+    len: 36
+    rw: W
+    desc: "Access one touch control (by page + sequence ID) to turn it on/off or read/rewrite its stored instruction."
+    fields:
+      - {name: access_key, offset: 0x00, bits: "15:0", desc: "0x5AA5 = enable one access; cleared after the CPU processes it"}
+      - {name: page_id, offset: 0x02, bits: "15:0", desc: "page (screen) ID the touch control belongs to, 0x0000 = page 0"}
+      - {name: touch_id, offset: 0x04, bits: "15:8", desc: "touch control sequence ID as numbered in DGUS II, 0x01-0xFF"}
+      - {name: touch_code, offset: 0x04, bits: "7:0", desc: "touch control function code, 0x00-0x7F"}
+      - {name: mode, offset: 0x06, bits: "15:0", desc: "0x0000 turn off, 0x0001 turn on, 0x0002 read the touch into SRAM at 0xB4, 0x0003 overwrite the touch with data at 0xB4"}
+      - {name: data, offset: 0x08, len: 64, desc: "mode 0x02/0x03 payload; the format and length must match the stored instruction (see the 0x0020-... touch instruction layouts)"}
+    example: "5A A5 0B 82 00B0 5AA5 0000 0201 0000 (turn off page 0 touch 2, code 0x01)"
+    notes: "Read 0xB0 until it returns 0x0000 (one 20 ms refresh cycle) before sending the next access command, otherwise only one command takes effect. Basic (non-popup) touches cannot be toggled; the sequence ID must be counted with basic touches already subtracted. Mode 0x0003 needs the 0x0B4-based touch template from 13.bin."
+
+  - vp: 0x00D4
+    name: TP_Operation_Simulation
+    len: 5
+    rw: W
+    desc: "Simulate a touch/pen event at given coordinates."
+    fields:
+      - {name: enable_key, offset: 0, bits: "15:0", desc: "0x5AA5 arms the operation; cleared after it completes"}
+      - {name: press_mode, offset: 2, bits: "15:0", desc: "0x0001 press, 0x0002 release, 0x0003 keep pressing, 0x0004 touch (press + release)"}
+      - {name: x, offset: 4, bits: "15:0", desc: "X coordinate of the simulated press"}
+      - {name: y, offset: 6, bits: "15:0", desc: "Y coordinate of the simulated press"}
+      - {name: undefined, offset: 8, bits: "15:0", desc: "not defined for this interface; this word belongs to the 0x00D8 pointer overlay"}
+    example: "5A A5 0B 82 00D4 5AA5 0004 00EE 008F (click at 283,143)"
+    notes: "Mode 0x0001/0x0003 must be followed by a 0x0002 release. x=0xAA,y=0xA5 returns key codes to assembly touch; x=0xFF,y=0x0001 triggers keying. Source length column says 5 but only 4 words (0xD4-0xD7) are defined; 0xD8 is reused by the pointer overlay."
+
+  - vp: 0x00D8
+    name: Pointer_Icon_Overlay
+    len: 4
+    rw: W
+    desc: "Overlay an icon from an ICL file on top of the current page."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A = enable the overlay display; write 0x00 to hide it again"}
+      - {name: icl_file, offset: 1, bits: "7:0", desc: "ICL file position holding the icon"}
+      - {name: icon_id, offset: 2, bits: "15:0", desc: "icon ID inside that ICL file"}
+      - {name: x, offset: 4, bits: "15:0", desc: "X coordinate"}
+      - {name: y, offset: 6, bits: "15:0", desc: "Y coordinate"}
+    example: "5A A5 0B 82 00D8 5A 2D 0001 0064 0064 (icon 1 of 45.ICL at 100,100)"
+    notes: "Always drawn in background filtering mode, intensity fixed at 0x08. Does not disappear on page switch."
+
+  - vp: 0x00DC
+    name: Music_WAE_File_Switch
+    len: 2
+    rw: W
+    desc: "Switch the active WAE music file (initialised to 0x00 = off at power on)."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A = enable the switch function"}
+      - {name: reserved, offset: 1, bits: "7:0", desc: "undefined, write 0x00"}
+      - {name: wae_id, offset: 2, bits: "15:0", desc: "WAE music file ID"}
+    example: "5A A5 05 82 00DC 5A00 (enable with file 0)"
+    notes: "The source also lists a contradictory row '0xDC Reserved 4 Undefined' right after the 0xDE section; the 0xDC/0xDD WAE switch definition above is the documented behaviour. Power-on WAE location comes from CFG 0x07."
+
+  - vp: 0x00DE
+    name: Background_ICL_Switch
+    len: 2
+    rw: W
+    desc: "Switch the background picture ICL file (multi-language support)."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A = enable the switch function"}
+      - {name: reserved, offset: 1, bits: "7:0", desc: "undefined, write 0x00"}
+      - {name: icl_id, offset: 2, bits: "15:0", desc: "background picture ICL file ID (mirrored at 0x00DF)"}
+    example: "5A A5 05 82 00DE 5A00"
+    notes: "0x00DF alone takes the ICL file ID from a popup-menu key value; power-on ICL comes from CFG 0x08. Picture IDs must be parallel across languages."
+
+  - vp: 0x00E0
+    name: Memory_CRC_Check
+    len: 2
+    rw: R/W
+    desc: "Run a CRC check over font space, DWIN OS code or the NOR flash database; the result is returned in the same words."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "write 0x5A to enable one CRC check; cleared after operation"}
+      - {name: memory_type, offset: 1, bits: "7:0", desc: "0x00 font space (16 MB), 0x02 DWIN OS code, 0x03 NOR flash database (LIB)"}
+      - {name: interface, offset: 2, bits: "15:0", desc: "font mode: start font ID in the high byte, block count 0x00-0xFF in the low byte; OS mode: byte length of OS code checked (0x0001-0x7000); LIB mode: database ID (4 KB verified per run)"}
+    notes: "In font mode D0 additionally carries the number of 4KB blocks checked (0x00-0xFF). The CRC value is returned in the block after the check."
+
+  - vp: 0x00E2
+    name: Export_Monochrome_Bitmap
+    len: 6
+    rw: R
+    desc: "Export a screen area as a monochrome bitmap into the variable space."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A starts a monochrome bitmap export; cleared by the CPU"}
+      - {name: threshold, offset: 1, bits: "7:0", desc: "brightness threshold, 0x20-0xDF (0x3F recommended)"}
+      - {name: x1, offset: 2, bits: "15:0", desc: "X of the upper-left corner"}
+      - {name: y1, offset: 4, bits: "15:0", desc: "Y of the upper-left corner"}
+      - {name: x2, offset: 6, bits: "15:0", desc: "X of the lower-right corner"}
+      - {name: y2, offset: 8, bits: "15:0", desc: "Y of the lower-right corner"}
+      - {name: dest_addr, offset: 10, bits: "15:0", desc: "start address of the variable storage receiving the bitmap; must be even"}
+    notes: "Source columns are the VP names 0xE2_H/0xE2_L, 0xE3, 0xE4, 0xE5, 0xE6, 0xE7. Bitmap is MSB-aligned per line, double-word packing. Marked read-only in the table although write 0x5A is required."
+
+  - vp: 0x00E8
+    name: Reserved
+    len: 8
+    rw: "-"
+    desc: "Undefined (0x00E8-0x00EF); the source length column says 14."
+
+  - vp: 0x00F0
+    name: Music_Flow_Data_Play
+    len: 4
+    rw: W
+    desc: "Stream 16-bit PCM music data from the variable space."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A = enable the playback operation; cleared after operation"}
+      - {name: mode, offset: 1, bits: "7:0", desc: "0x00 stop (clear buffer), 0x01 suspend (keep buffer), 0x02 start"}
+      - {name: reserved, offset: 2, bits: "15:0", desc: "undefined, write 0x0000"}
+      - {name: data_addr, offset: 4, bits: "15:0", desc: "variable address holding the music data; must be even"}
+      - {name: data_len, offset: 6, bits: "15:0", desc: "music data word length, max 8KWords, even"}
+    example: "5A A5 0B 82 00F0 5A02 0000 8000 2000 (play 0x2000 words from 0x8000)"
+    notes: "Data must be preloaded at 0x1000-0xFFFF (e.g. via the 22 file). MSB mode vs LSB WAV data means the first byte is dropped when copying."
+
+  - vp: 0x00F4
+    name: Painting_Interface
+    len: 8
+    rw: W
+    desc: "Handwriting/painting touch window (function removed after the V45 update)."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A = enable the drawing touch window"}
+      - {name: mode, offset: 1, bits: "7:0", desc: "0x00 normal, 0x01 initialization (buffer cleared)"}
+      - {name: config, offset: 2, bits: "15:8", desc: "bits 7-2 reserved write 0; bits 1-0 = painting buffer handling after page change (0x00 close, 0x01 re-initialize, other = unchanged)"}
+      - {name: reserved, offset: 3, bits: "7:0", desc: "write 0x00"}
+      - {name: line_width, offset: 4, bits: "15:8", desc: "0x01-0x0F"}
+      - {name: color_r, offset: 5, bits: "7:0", desc: "painting colour, red"}
+      - {name: color_g, offset: 6, bits: "7:0", desc: "painting colour, green"}
+      - {name: color_b, offset: 7, bits: "7:0", desc: "painting colour, blue"}
+      - {name: x, offset: 8, bits: "15:0", desc: "X of the window upper-left corner"}
+      - {name: y, offset: 10, bits: "15:0", desc: "Y of the window upper-left corner"}
+      - {name: width, offset: 12, bits: "15:0", desc: "window width in pixels, must be divisible by 4"}
+      - {name: height, offset: 14, bits: "15:0", desc: "window height in pixels, must be divisible by 4"}
+    example: "5A A5 13 82 00F4 5A 00 00 00 02 FF 00 00 00 2C 00 BC 00 D0 00 D0 (44,188 at 208x208)"
+    notes: "Buffer takes 128 KB (word range 0x8000-0xFFFF) for the maximum 208x208 pixel window. Source lists colour as D10:D8 with R/G/B on D6/D5/D4 - inconsistent; the example sends three colour bytes."
+
+  - vp: 0x00FC
+    name: DGUS_STOP_EN
+    len: 2
+    rw: W
+    desc: "Stop the DGUS refresh / OS core to protect the 0x8000-0xFFFF buffer during ED4 download; also disables touch."
+    fields:
+      - {name: key, offset: 0, bits: "15:0", desc: "0x55AA stops DGUS refresh / OS core and protects 0x8000-0xFFFF"}
+      - {name: touch_stop, offset: 2, bits: "15:0", desc: "0x5A5A = also stop touch processing; 0x0000 = restore; the source also shows 0x5AAA as the refresh-stop form"}
+    example: "5A A5 07 82 00FC 55AA 5A5A (stop all touch); 5A A5 07 82 00FC 0000 0000 (restore)"
+    notes: "For stopping a subset of touches use 0x00B0."
+
+  - vp: 0x00FE
+    name: UART1_High_Speed_Download
+    len: 2
+    rw: W
+    desc: "0x5AA5 enables high-speed download over UART1."
+
+  - vp: 0x0100
+    name: FSK_Bus_Interface
+    len: 512
+    rw: R/W
+    desc: "FSK bus interface (0x0100-0x02FF), supporting up to 31 bus devices; see section 5.2."
+
+  - vp: 0x0300
+    name: Dynamic_Curve_Interface
+    len: 128
+    rw: R/W
+    desc: "Dynamic curve (trend) interface 0x0300-0x037F."
+    fields:
+      - {name: channel_state, offset: 0x000, len: 16, desc: "0x0300-0x030F: 8 channel buffers, 2 words each - high word = buffer storage pointer (0x0000-0x07FF), low word = effective data length (0x0000-0x0800); writing 0x0000 to the length blanks the curve"}
+      - {name: write_command, offset: 0x010, bits: "15:0", desc: "0x0310-0x0311: D3:D2 = 0x5AA5 enables one buffer write, cleared after operation"}
+      - {name: block_count, offset: 0x011, bits: "7:0", desc: "0x0311 low byte: number of data blocks, 0x01-0x08"}
+      - {name: write_pad, offset: 0x011, bits: "15:8", desc: "0x0311 high byte: undefined, write 0x00"}
+      - {name: block_data, offset: 0x012, len: 110, desc: "0x0312-0x037F: data blocks, each = channel ID (0x00-0x07) + word length (0x01-0x6E) + unsigned 16-bit data"}
+    notes: "Channel buffers start at 0x1000 with 2K words each (CH0 0x1000-0x17FF, CH1 0x1800-0x1FFF, ...); unused channel buffers are free user variables. They may also be filled directly by updating the 0x0300-0x030F pointer/length."
+
+  - vp: 0x0380
+    name: Channel_1_Curve_Auto_Read
+    len: 2
+    rw: W
+    desc: "Automatic periodic read of channel 1 curve data from the variable space."
+    fields:
+      - {name: enable, offset: 0, bits: "15:8", desc: "0x5A enables automatic reading of this channel"}
+      - {name: interval, offset: 1, bits: "7:0", desc: "read interval, unit 10 ms"}
+      - {name: var_addr, offset: 2, bits: "15:0", desc: "variable space address to read"}
+    example: "5A A5 07 82 0380 5A0A 6000 (read 0x6000 every 100 ms into channel 0)"
+
+  - vp: 0x0382
+    name: Channel_2_8_Curve_Auto_Read
+    len: 14
+    rw: W
+    desc: "Same definition as channel 1, one 2-word block per channel: CH2 0x0382, CH3 0x0384, CH4 0x0386, CH5 0x0388, CH6 0x038A, CH7 0x038C, CH8 0x038E."
+    example: "5A A5 0B 82 0380 5A0A 6000 5A0A 6001 (one instruction configures CH0 and CH1)"
+
+  - vp: 0x0390
+    name: Reserved
+    len: 112
+    rw: "-"
+    desc: "Undefined, not available for the user (0x0390-0x03FF)."
+
+  - vp: 0x0400
+    name: Network_Communication_Interface
+    len: 256
+    rw: R/W
+    desc: "WiFi and other internet communication equipment control interface (0x0400-0x04FF)."
+
+  - vp: 0x0500
+    name: Multi_Media_Interface
+    len: 192
+    rw: R/W
+    desc: "Multi-media application interface: 0x0500-0x057F digital, 0x0580-0x05BF analog."
+
+  - vp: 0x05C0
+    name: External_Memory_Interface
+    len: 64
+    rw: R/W
+    desc: "External memory (e.g. U disk) read/write interface (0x05C0-0x05FF)."
+
+  - vp: 0x0600
+    name: Reserved
+    len: 2304
+    rw: "-"
+    desc: "Undefined, not available for the user (0x0600-0x0EFF); the source length column says 2404."
+
+  - vp: 0x0F00
+    name: Variable_Change_Indication
+    len: 2
+    rw: R
+    desc: "Automatic-upload indicator: reports the last variable that changed, or pushes it as a 0x83 frame when told to."
+    fields:
+      - {name: changed, offset: 0, bits: "15:8", desc: "0x5A = a variable changed"}
+      - {name: vp, offset: 1, bits: "15:0", desc: "changed variable word address (D2:D1)"}
+      - {name: len, offset: 3, bits: "7:0", desc: "changed variable length in words (D0)"}
+    example: "read 5A A5 04 83 0F00 02 -> 5A A5 08 83 0F 00 02 00 11 00 01 (0x1100 changed, 1 word); write 5A A5 07 82 0F00 5A 10 02 03 -> reply 5A A5 03 82 4F 4B then 5A A5 0A 83 1002 03 0000 0000"
+    notes: "Enabled by 0x0080 bit 4. The state is too short to catch with a serial read; OS programs should poll D15:8 (e.g. LDWR R0,0F00H / IJNE R10,5AH). Writing 0x5A + VP + length makes the display push that variable as a 0x83 frame on UART2. 0x1000-0xFFFF are user addresses."
+
+  - vp: 0x0F02
+    name: Reserved
+    len: 254
+    rw: "-"
+    desc: "Undefined, user cannot use (0x0F02-0x0FFF)."

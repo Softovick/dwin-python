@@ -1,0 +1,780 @@
+# Bilingual RU/EN demo for the DWIN toolkit.
+#
+# Build:  python demo/build.py            (Python)
+#         go run ./cmd/dwin build demo/project.yaml out
+#         cargo run --bin dwin -- build demo/project.yaml out
+#
+# Pages 0..1 live in 32.icl, pages 2..3 in 33.icl: a second background library is the
+# workaround for the 256 KiB flash slot. The runtime reads ui.json and switches
+# 0x00DE/0x00DF before showing a page from the second library.
+#
+# The notice page is written first as a full 14.bin (then the panel is reset), so a panel
+# that never ran this project still shows the update screen while the remaining slots are
+# written. T5LCFG.CFG is not part of the UART update.
+
+project:
+  name: demo
+  version: 11113
+  version_vp: 26096
+  screen:
+    width: 480
+    height: 320
+  direction: 90
+  background_icl: 32
+  background_icl2: 33
+  background_split: 2
+  notice_page: 250
+  notice_text: 'ИДЁТ ОБНОВЛЕНИЕ
+
+    НЕ ВЫКЛЮЧАЙТЕ ПИТАНИЕ
+
+    '
+  notice_font: 30
+  notice_size:
+  - 14
+  - 16
+  notice_dis: 2
+  keep_slots:
+  - 30
+  notice_progress_vp: 24320
+settings:
+  auto_upload: true
+  load_22: true
+  touch_sound: false
+  baud: 115200
+fonts:
+- id: 30
+  ttf: assets/LiberationSans-Regular.ttf
+  file: assets/font30_14x16.bin
+  width: 14
+  height: 16
+languages:
+  default: en
+  vp_base: 24576
+  vp_words: 40
+  table:
+    en:
+      value_label: value
+      level_label: level
+      btn_charts: charts
+      btn_input: input
+      btn_system: system
+      btn_back: back
+      charts_title: two channels, live
+      ch_a: channel 0
+      ch_b: channel 1
+      input_title: text input
+      input_hint: type, then press Enter on the keyboard
+      sys_title: system
+      sys_gui: GUI / OS
+      sys_screen: screen
+      sys_host: host
+      sys_net: network
+      sys_uptime: uptime
+      sys_version: firmware
+      sys_note: note
+      note_value: pushed from the host over UART
+    ru:
+      value_label: значение
+      level_label: уровень
+      btn_charts: графики
+      btn_input: ввод
+      btn_system: система
+      btn_back: назад
+      charts_title: два канала, в реальном времени
+      ch_a: канал 0
+      ch_b: канал 1
+      input_title: поле ввода
+      input_hint: введите текст и нажмите Enter на клавиатуре
+      sys_title: система
+      sys_gui: GUI / OS
+      sys_screen: экран
+      sys_host: хост
+      sys_net: сеть
+      sys_uptime: время работы
+      sys_version: прошивка
+      sys_note: примечание
+      note_value: данные приходят с хоста по UART
+variables:
+  25872: 0
+  25888: 0
+  25904: 0
+  25856: 0
+  25920: hello
+  25936: ''
+  25968: ''
+  26000: ''
+  26032: ''
+  26064: ''
+  26128: ''
+  26160: ''
+  26192: ''
+libraries:
+  background:
+    0: assets/lang0.png
+    1: assets/lang1.png
+    2: assets/lang2.png
+    3: assets/lang3.png
+pages:
+- id: 0
+  touch:
+  - type: return_key
+    key: 1
+    vp: 25856
+    area:
+    - 388
+    - 4
+    - 430
+    - 24
+  - type: return_key
+    key: 2
+    vp: 25856
+    area:
+    - 434
+    - 4
+    - 476
+    - 24
+  - type: key
+    area:
+    - 8
+    - 262
+    - 150
+    - 312
+    page: 1
+  - type: key
+    area:
+    - 160
+    - 262
+    - 310
+    - 312
+    page: 2
+  - type: key
+    area:
+    - 320
+    - 262
+    - 472
+    - 312
+    page: 3
+  - type: inc
+    vp: 25872
+    area:
+    - 120
+    - 44
+    - 190
+    - 74
+    step: 10
+    min: 0
+    max: 1000
+  - type: inc
+    vp: 25872
+    area:
+    - 200
+    - 44
+    - 270
+    - 74
+    step: 10
+    min: 0
+    max: 1000
+    decrease: true
+  display:
+  - type: text
+    lang: value_label
+    x: 14
+    y: 45
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 44
+    - 110
+    - 65
+    length: 20
+    spacing: true
+  - type: data
+    vp: 25872
+    x: 290
+    y: 42
+    color: '#ffffff'
+    size: 32
+    digits: 4
+  - type: text
+    lang: level_label
+    x: 14
+    y: 129
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 128
+    - 110
+    - 149
+    length: 20
+    spacing: true
+  - type: bar
+    vp: 25888
+    box:
+    - 20
+    - 128
+    - 460
+    - 152
+    fg: '#3ba7ff'
+    bg: '#1c2038'
+    border: '#5a6a9a'
+    min: 0
+    max: 100
+  - type: data
+    vp: 25904
+    x: 200
+    y: 168
+    color: '#ffffff'
+    size: 24
+    digits: 3
+    unit: '% '
+  - type: text
+    lang: btn_charts
+    x: 40
+    y: 278
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 8
+    - 262
+    - 150
+    - 312
+    length: 20
+    spacing: true
+  - type: text
+    lang: btn_input
+    x: 205
+    y: 278
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 160
+    - 262
+    - 310
+    - 312
+    length: 20
+    spacing: true
+  - type: text
+    lang: btn_system
+    x: 360
+    y: 278
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 320
+    - 262
+    - 472
+    - 312
+    length: 20
+    spacing: true
+- id: 1
+  touch:
+  - type: return_key
+    key: 1
+    vp: 25856
+    area:
+    - 388
+    - 4
+    - 430
+    - 24
+  - type: return_key
+    key: 2
+    vp: 25856
+    area:
+    - 434
+    - 4
+    - 476
+    - 24
+  - type: key
+    area:
+    - 8
+    - 262
+    - 110
+    - 312
+    page: 0
+  display:
+  - type: text
+    lang: charts_title
+    x: 14
+    y: 34
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 32
+    - 400
+    - 54
+    length: 40
+    spacing: true
+  - type: curve
+    box:
+    - 20
+    - 50
+    - 460
+    - 250
+    channel: 0
+    color: '#3ba7ff'
+    step: 2
+    y_central: 150
+    vd_central: 500
+    mul_y: 20
+  - type: curve
+    box:
+    - 20
+    - 50
+    - 460
+    - 250
+    channel: 1
+    color: '#ffd23b'
+    step: 2
+    y_central: 150
+    vd_central: 500
+    mul_y: 20
+  - type: text
+    lang: ch_a
+    x: 24
+    y: 252
+    color: '#3ba7ff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 24
+    - 250
+    - 200
+    - 272
+    length: 20
+    spacing: true
+  - type: text
+    lang: ch_b
+    x: 240
+    y: 252
+    color: '#ffd23b'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 240
+    - 250
+    - 420
+    - 272
+    length: 20
+    spacing: true
+  - type: text
+    lang: btn_back
+    x: 40
+    y: 278
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 8
+    - 262
+    - 110
+    - 312
+    length: 20
+    spacing: true
+- id: 2
+  touch:
+  - type: return_key
+    key: 1
+    vp: 25856
+    area:
+    - 388
+    - 4
+    - 430
+    - 24
+  - type: return_key
+    key: 2
+    vp: 25856
+    area:
+    - 434
+    - 4
+    - 476
+    - 24
+  - type: text_input
+    vp: 25920
+    words: 24
+    color: '#ffffff'
+    lib: 30
+    size: 14
+    size_y: 16
+    area:
+    - 24
+    - 64
+    - 456
+    - 92
+    kb_page: 2
+  - type: keyboard
+    area:
+    - 8
+    - 176
+    - 472
+    - 256
+  - type: key
+    area:
+    - 8
+    - 262
+    - 110
+    - 312
+    page: 0
+  display:
+  - type: text
+    lang: input_title
+    x: 14
+    y: 34
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 32
+    - 400
+    - 54
+    length: 40
+    spacing: true
+  - type: text
+    lang: input_hint
+    x: 20
+    y: 160
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 20
+    - 158
+    - 460
+    - 180
+    length: 60
+    spacing: true
+  - type: text
+    vp: 25920
+    x: 24
+    y: 118
+    color: '#ffffff'
+    size: 16
+    size_y: 16
+    encode: 2
+    box:
+    - 24
+    - 112
+    - 456
+    - 148
+    length: 47
+  - type: text
+    lang: btn_back
+    x: 40
+    y: 278
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 8
+    - 262
+    - 110
+    - 312
+    length: 20
+    spacing: true
+- id: 3
+  touch:
+  - type: return_key
+    key: 1
+    vp: 25856
+    area:
+    - 388
+    - 4
+    - 430
+    - 24
+  - type: return_key
+    key: 2
+    vp: 25856
+    area:
+    - 434
+    - 4
+    - 476
+    - 24
+  - type: key
+    area:
+    - 8
+    - 262
+    - 110
+    - 312
+    page: 0
+  display:
+  - type: text
+    lang: sys_title
+    x: 14
+    y: 34
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 32
+    - 400
+    - 54
+    length: 40
+    spacing: true
+  - type: text
+    lang: sys_gui
+    x: 14
+    y: 50
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 48
+    - 130
+    - 70
+    length: 20
+    spacing: true
+  - type: text
+    vp: 25936
+    x: 140
+    y: 50
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 140
+    - 48
+    - 470
+    - 70
+    length: 39
+    spacing: true
+  - type: text
+    lang: sys_screen
+    x: 14
+    y: 80
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 78
+    - 130
+    - 100
+    length: 20
+    spacing: true
+  - type: text
+    vp: 25968
+    x: 140
+    y: 80
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 140
+    - 78
+    - 470
+    - 100
+    length: 39
+    spacing: true
+  - type: text
+    lang: sys_host
+    x: 14
+    y: 110
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 108
+    - 130
+    - 130
+    length: 20
+    spacing: true
+  - type: text
+    vp: 26000
+    x: 140
+    y: 110
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 140
+    - 108
+    - 470
+    - 130
+    length: 39
+    spacing: true
+  - type: text
+    lang: sys_version
+    x: 14
+    y: 140
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 138
+    - 130
+    - 160
+    length: 20
+    spacing: true
+  - type: data
+    vp: 26096
+    x: 140
+    y: 140
+    color: '#ffd23b'
+    size: 16
+    digits: 5
+  - type: text
+    lang: sys_uptime
+    x: 14
+    y: 170
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 168
+    - 130
+    - 190
+    length: 20
+    spacing: true
+  - type: text
+    vp: 26064
+    x: 140
+    y: 170
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 140
+    - 168
+    - 470
+    - 190
+    length: 39
+    spacing: true
+  - type: text
+    lang: sys_net
+    x: 14
+    y: 200
+    color: '#8899bb'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 14
+    - 198
+    - 116
+    - 220
+    length: 12
+    spacing: true
+  - type: text
+    vp: 26128
+    x: 120
+    y: 200
+    color: '#3bd17a'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 120
+    - 198
+    - 470
+    - 220
+    length: 31
+    spacing: true
+  - type: text
+    vp: 26160
+    x: 120
+    y: 228
+    color: '#3bd17a'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 120
+    - 226
+    - 470
+    - 248
+    length: 31
+    spacing: true
+  - type: text
+    vp: 26192
+    x: 120
+    y: 256
+    color: '#3bd17a'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 120
+    - 254
+    - 470
+    - 276
+    length: 31
+    spacing: true
+  - type: text
+    lang: btn_back
+    x: 40
+    y: 278
+    color: '#ffffff'
+    size: 14
+    size_y: 16
+    lib: 30
+    encode: 0
+    box:
+    - 8
+    - 262
+    - 110
+    - 312
+    length: 20
+    spacing: true

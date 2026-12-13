@@ -1,0 +1,41 @@
+[project]
+name = "dwin-dgus"
+version = "0.1.0"
+description = "DWIN DGUS II / T5L display toolkit: UART protocol, YAML firmware compiler, fonts, images, charts, UART and SD-card updates"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT OR Apache-2.0"}
+authors = [{name = "softovick"}]
+keywords = ["dwin", "dgus", "t5l", "uart", "display", "firmware"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Embedded Systems",
+]
+dependencies = ["pyserial>=3.5", "pillow>=10", "pyyaml>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+disk-test = ["pyfatfs>=0.0.8", "setuptools<81"]
+
+[project.urls]
+Homepage = "https://github.com/softovick/dwin-python"
+Repository = "https://github.com/softovick/dwin-python"
+
+[project.scripts]
+dwin = "dwin.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dwin"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/dwin/spec/widgets.json" = "dwin/spec/widgets.json"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

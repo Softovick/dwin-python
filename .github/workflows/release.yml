@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build package
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - name: Build demo firmware and flash image
+        run: |
+          python -m pip install .
+          python -m dwin.cli build demo/project.yaml out
+          python -m dwin.cli disk out/DWIN_SET firmware.img --size 64 --with-cfg
+          mkdir -p dist
+          cp firmware.img dist/
+          (cd out && zip -r ../dist/DWIN_SET.zip DWIN_SET)
+          zip -r dist/dwin-python-demo.zip demo out/ui.json out/lang.json
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/firmware.img
+            dist/DWIN_SET.zip
+            dist/dwin-python-demo.zip
+          generate_release_notes: true
+          overwrite_files: true

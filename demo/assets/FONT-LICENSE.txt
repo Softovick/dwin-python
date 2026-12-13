@@ -1,0 +1,9 @@
+LiberationSans-Regular.ttf is part of the Liberation Fonts.
+
+Copyright (c) 2012 Red Hat, Inc.
+Digitized data copyright (c) 2010 Google Corporation.
+Licensed under the SIL Open Font License, Version 1.1.
+
+The full license text is in OFL.txt next to this file. The font is bundled only so the
+demo project can build its Cyrillic library without relying on system paths; any TTF with
+Cyrillic coverage works.

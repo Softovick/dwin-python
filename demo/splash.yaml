@@ -1,0 +1,41 @@
+# Boot-splash demo: page 0 waits for the host, then `splash_demo.py` shows page 1.
+#
+# Build:  python -m dwin.cli build demo/splash.yaml out_splash
+# Run:    python demo/splash_demo.py --port COM3
+#
+# The kernel always boots page 0. The compiler generates the splash there from `splash:`;
+# the host calls Screens.show_work_page() after opening the port.
+
+project:
+  name: splash-demo
+  version: 1
+  screen: {width: 480, height: 320}
+  direction: 90
+  background_icl: 32
+  splash:
+    work_page: 1
+    title: DWIN DISPLAY
+    text: "ОЖИДАНИЕ ПРИЛОЖЕНИЯ\nПодключите UART"
+    font: 30
+    size: [14, 16]
+    color: "#ffffff"
+    bg: "#04121f"
+  notice_page: 250
+  notice_text: "ОБНОВЛЕНИЕ\nНЕ ВЫКЛЮЧАЙТЕ ПИТАНИЕ"
+  notice_font: 30
+  notice_size: [14, 16]
+  keep_slots: [30]
+
+variables:
+  0x5000: "РАБОЧИЙ ЭКРАН"
+
+fonts:
+  - {id: 30, ttf: assets/LiberationSans-Regular.ttf, width: 14, height: 16}
+
+pages:
+  - id: 1
+    image: assets/splash_work.png
+    display:
+      - {type: text, vp: 0x5000, x: 24, y: 54, color: "#ffffff", box: [24, 54, 456, 76], length: 30, size: 14, size_y: 16, lib: 30, encode: 0}
+      - {type: data, vp: 0x5010, x: 160, y: 120, color: "#ffffff", size: 24, digits: 5, decimals: 0, var_type: 0, align: "left"}
+      - {type: bar, vp: 0x5020, box: [40, 190, 440, 230], fg: "#00ff00", bg: "#202020", border: "#ffffff", min: 0, max: 100}

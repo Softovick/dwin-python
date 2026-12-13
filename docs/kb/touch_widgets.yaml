@@ -1,0 +1,427 @@
+# DWIN T5L DGUS II - chapter 6 "Touch Variable Configuration (13.BIN)"
+# Source: docs/sources/T5L_DGUS_V2.8.txt lines 4276-5578.
+# Every offset/length below is transcribed from the "X.Y.1 Instruction Storage Format" tables.
+# Conventions: fields named marker_fe / zero / null / reserved hold the documented fixed
+# values 0xFE / 0x00 / 0x00 / 0x00. Point coordinates stored as one 4-byte pair (x, y) in the
+# source are split here into two u16 fields at offset+0 / offset+2.
+meta:
+  source: T5L_DGUS_V2.8.pdf
+  section: "6"
+  extracted: "2026-11-01"
+  file: "13*.BIN (DGUS touch control file, fixed in '13' font location, size limit 256 KB - sec. 3.3.1 / 6.1)"
+
+# Generic 6-part instruction header shared by every touch instruction (chapter 6 intro table).
+header:
+  fields:
+    - {name: pic_id,   offset: 0x00, len: 2, kind: u16, desc: "Page ID; high 4 bit = audio ID selection of this button, 0x00 = no touch voice"}
+    - {name: tp_area,  offset: 0x02, len: 8, kind: area, desc: "touch area: upper-left (Xs,Ys), lower-right (Xe,Ye); an area outside the screen resolution simulates a system key press"}
+    - {name: pic_next, offset: 0x0A, len: 2, kind: u16, desc: "target page after press, 0xFF** = no page switch"}
+    - {name: pic_on,   offset: 0x0C, len: 2, kind: u16, desc: "page whose effect picture is shown while pressed, 0xFF** = no press effect"}
+    - {name: tp_code,  offset: 0x0E, len: 2, kind: u16, desc: "touch control code (see touch_codes)"}
+    - {name: tp_fun,   offset: 0x10, len: "0/16/32", kind: raw, desc: "type-specific payload; length selects the instruction slot"}
+  size_rule: |
+    Instruction size = 16 (tp_fun length 0) / 32 (16) / 48 (32) bytes, i.e. 16-byte header + tp_fun.
+    The source never states this rule as a sentence; it follows only from the "Length 0/16/32" row of
+    the chapter-6 header table, hence it is an inference. The per-widget tables also show payloads
+    that do not fit the 16/32/48 scheme (see source_conflicts), so the tables of the individual
+    widget sections were taken as authoritative for offsets.
+
+# TP_Code numbering scheme (chapter 6 intro, part 5 "TP_Code")
+tp_code_scheme:
+  0xFF00_0xFFFF: "invalid key code (0xFF**)"
+  0xFE00_0xFEFF: "touch button / touch function key. CFG file 0x05.4 selects whether 0xFE** uploads on change."
+  0xFD00_0xFDFF: "touch button; 0xFD** function buttons always suppress the automatic upload after a variable change"
+  0x0000_0x007F: "other touch control codes are plain ASCII key values, e.g. 0x0031 = key '1'"
+  notes: "Within one instruction the 0xFE/0xFD 'major' code occupies the high byte; the low byte is the 6.1 code below. 0xFE** and 0xFD** buttons share the same layout."
+
+# Section 6.1 "List of Touch Variables" - every row.
+touch_codes:
+  - {number: "01", code: 0x00, name: "Variable Data Input",     var_len_words: "1/2/4",      widget: data_input}
+  - {number: "02", code: 0x01, name: "Popup Menu",              var_len_words: "1",          widget: popup_menu}
+  - {number: "03", code: 0x02, name: "Incremental Adjustment",  var_len_words: "1",          widget: incremental_adjustment}
+  - {number: "04", code: 0x03, name: "Drag Adjustment",         var_len_words: "1",          widget: drag_adjustment}
+  - {number: "05", code: 0x05, name: "Return Key Code",         var_len_words: "1",          widget: return_key_code}
+  - {number: "06", code: 0x06, name: "ASCII Text Input",        var_len_words: "Max 127",    widget: ascii_text_input}
+  - {number: "07", code: 0x08, name: "Synchrodata Return",      var_len_words: "User defined", widget: synchrodata_return}
+  - {number: "08", code: 0x09, name: "Rotation Adjustment",     var_len_words: "1",          widget: rotation_adjustment}
+  - {number: "09", code: 0x0A, name: "Sliding Adjustment",      var_len_words: "2",          widget: sliding_adjustment}
+  - {number: "10", code: 0x0B, name: "Page Sliding",            var_len_words: "None",       widget: page_sliding}
+  - {number: "11", code: 0x0C, name: "Slide Icon Sel",          var_len_words: "4",          widget: slide_icon_sel}
+  - {number: "12", code: 0x0D, name: "Bit Button",              var_len_words: "1",          widget: bit_button}
+touch_codes_notes: "The 6.1 table has no row for codes 0x04 and 0x07 and no section 6.x defines them; the numbering jumps 0x03 -> 0x05 and 0x06 -> 0x08. ASCII text input and GBK input (sec. 6.7.2) both use code 0xFE06."
+
+# How 13.bin is composed / addressed
+container:
+  composition: "13.BIN is a flat list of touch instructions ordered by 'the control configurations'; the source gives no per-page allocation, gaps or padding rule."
+  size_limit: "256 KB (sec. 6.1 and sec. 3.3.1); the file itself is not limited further."
+  vs_14_bin: "Unlike 14.BIN (ch. 7: fixed 2/4/8 KB - 0x0800/0x1000/0x2000 - per page), chapter 6 states no per-page space for 13.BIN."
+  runtime_access:
+    vp: "0x00B0 (word 0x00B0/0x00B1 area, write length 36 bytes) - touch instruction access interface"
+    sequence_word: "0x00B0 high word: write 0x5AA5 to enable one access; CPU clears it after the operation (poll until 0, T5L refresh cycle 20 ms)"
+    command_layout: "5AA5 0000 <page: u16> <touch_seq: u8> <touch_code: u8> <mode: u16>"
+    fields:
+      - {name: b0, offset: 0x00, len: 2, kind: u16, desc: "0x5AA5 = enable one access, cleared after CPU operation"}
+      - {name: page_id, offset: 0x02, len: 2, kind: u16, desc: "page ID of the touch control (0xB1)"}
+      - {name: touch_seq, offset: 0x04, len: 1, kind: u8, desc: "high byte of 0xB2: touch control ID (sequence ID in DGUS, 0x01-0xFF)"}
+      - {name: touch_code, offset: 0x05, len: 1, kind: u8, desc: "low byte of 0xB2: touch control code, 0x00-0x7F"}
+      - {name: mode, offset: 0x06, len: 2, kind: u16, desc: "0x0000 off, 0x0001 on, 0x0002 read control into SRAM at 0xB4, 0x0003 replace control from 0xB4 data"}
+    seq_note: "Sequence ID counts all touch controls of the page, but basic touches (0x00xx ASCII key buttons) can neither be switched on/off nor be counted: the command uses 'sequence ID - 1' per skipped basic touch."
+    reserved: "0xB4-0xD3: replacement data for modes 0x02/0x03, same format and length as the original instruction."
+
+# One entry per documented touch control.
+widgets:
+  - name: data_input
+    code: 0xFE00
+    kind: touch
+    section: "6.2 Variable Data Input"
+    instr_size: [64]
+    doc_span: 0x40
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: v_type, offset: 0x13, len: 1, kind: u8, desc: "0x00=2B int/-32768..32767 or uint 0..65535, 0x01=4B long/ulong, 0x02=VP high byte 0..255, 0x03=VP low byte 0..255, 0x04=8B extra long, 0x05=4B float"}
+      - {name: n_int, offset: 0x14, len: 1, kind: u8, desc: "integer digits (1234.56 -> 0x04)"}
+      - {name: n_dot, offset: 0x15, len: 1, kind: u8, desc: "decimal digits (1234.56 -> 0x02)"}
+      - {name: cursor_x, offset: 0x16, len: 2, kind: u16, desc: "upper-right x of input cursor; undefined for config keyboard (kb_source=0x0F)"}
+      - {name: cursor_y, offset: 0x18, len: 2, kind: u16}
+      - {name: color, offset: 0x1A, len: 2, kind: u16}
+      - {name: lib_id, offset: 0x1C, len: 1, kind: u8, desc: "ASCII font position, default 0x00"}
+      - {name: font_hor, offset: 0x1D, len: 1, kind: u8, desc: "0x00 = black, otherwise white"}
+      - {name: cursor_color, offset: 0x1E, len: 1, kind: u8}
+      - {name: hide_en, offset: 0x1F, len: 1, kind: u8, desc: "0x00 = show '*' instead of the entered text"}
+      - {name: marker_fe, offset: 0x20, len: 1, kind: u8}
+      - {name: kb_source, offset: 0x21, len: 1, kind: u8, desc: "0x00 current page, 0x01 other page, 0x0F assembly keyboard"}
+      - {name: pic_kb, offset: 0x22, len: 2, kind: u16, desc: "page ID of keyboard / assembly function file"}
+      - {name: area_kb, offset: 0x24, len: 8, kind: area, desc: "only valid when kb_source=0x01"}
+      - {name: position_x, offset: 0x2C, len: 2, kind: u16, desc: "keyboard upper-left on current page"}
+      - {name: position_y, offset: 0x2E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x30, len: 1, kind: u8}
+      - {name: limite_en, offset: 0x31, len: 1, kind: u8, desc: "0xFF = range limit enabled, out-of-range input rejected"}
+      - {name: v_min, offset: 0x32, len: 4, kind: u32, desc: "lower limit, long or unsigned long"}
+      - {name: v_max, offset: 0x36, len: 4, kind: u32}
+      - {name: return_set, offset: 0x3A, len: 1, kind: u8, desc: "0x5A = load return_data to return_vp while typing, 0x00 = none"}
+      - {name: return_vp, offset: 0x3B, len: 2, kind: u16}
+      - {name: return_data, offset: 0x3D, len: 2, kind: u16}
+      - {name: layer_gama, offset: 0x3F, len: 1, kind: u8, desc: "keyboard background transparency 0x00..0xFF, 0x00 = 100% opaque"}
+    notes: "Source table spans 0x00-0x3F (64 bytes), i.e. more than the 48-byte maximum stated in the chapter intro. Valid key codes 0x0030-0x0039, 0x002E, 0x002D, 0x00F0 cancel, 0x00F1 OK, 0x00F2 backspace; 0xD4 instruction exits a stuck keyboard."
+
+  - name: popup_menu
+    code: 0xFE01
+    kind: touch
+    section: "6.3 Popup Menu"
+    instr_size: [48]
+    doc_span: 0x30
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: vp_mode, offset: 0x13, len: 1, kind: u8, desc: "0x00 key code -> VP (int), 0x01 -> VP high byte, 0x02 -> VP low byte, 0x10-0x1F -> lowest bit into VP.0..VP.F"}
+      - {name: pic_menu, offset: 0x14, len: 2, kind: u16, desc: "page ID of the menu"}
+      - {name: area_menu, offset: 0x16, len: 8, kind: area}
+      - {name: menu_position_x, offset: 0x1E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x20, len: 1, kind: u8}
+      - {name: menu_position_y, offset: 0x21, len: 2, kind: u16}
+      - {name: translucent, offset: 0x23, len: 1, kind: u8, desc: "background transparency 0x00..0xFF, 0x00 = 100% opaque"}
+      - {name: null, offset: 0x24, len: 12, kind: raw}
+    notes: "Menu position x/y are printed on both sides of the 0xFE marker byte, i.e. non-contiguous."
+
+  - name: incremental_adjustment
+    code: 0xFE02
+    kind: touch
+    section: "6.4 Incremental Adjustment"
+    instr_size: [32]
+    doc_span: 0x20
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: vp_mode, offset: 0x13, len: 1, kind: u8, desc: "0x00 VP int, 0x01 VP high byte, 0x02 VP low byte, 0x10-0x1F one bit of VP"}
+      - {name: adj_mode, offset: 0x14, len: 1, kind: u8, desc: "0x00 = decrement, other = increment"}
+      - {name: return_mode, offset: 0x15, len: 1, kind: u8, desc: "0x00 stop at limit, other = wrap around"}
+      - {name: adj_step, offset: 0x16, len: 2, kind: u16, desc: "0x0000-0x7FFF"}
+      - {name: v_min, offset: 0x18, len: 2, kind: u16}
+      - {name: v_max, offset: 0x1A, len: 2, kind: u16}
+      - {name: key_mode, offset: 0x1C, len: 1, kind: u8, desc: "0x00 continuous while held, 0x01 once per touch"}
+      - {name: null, offset: 0x1D, len: 3, kind: raw}
+    notes: "With vp_mode 0x01/0x02 only the low byte of v_min/v_max is effective. A 0-1 range gives the check-box behaviour."
+
+  - name: drag_adjustment
+    code: 0xFE03
+    kind: touch
+    section: "6.5 Drag Adjustment"
+    instr_size: [32]
+    doc_span: 0x20
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: adj_mode, offset: 0x13, len: 1, kind: u8, desc: "high nibble data format: 0x0*=VP int, 0x1*=VP high byte, 0x2*=VP low byte; low nibble: 0 horizontal, 1 vertical drag"}
+      - {name: area_adj, offset: 0x14, len: 8, kind: area, desc: "must equal tp_area"}
+      - {name: v_begin, offset: 0x1C, len: 2, kind: u16, desc: "value returned at start position"}
+      - {name: v_end, offset: 0x1E, len: 2, kind: u16, desc: "value returned at end position"}
+
+  - name: return_key_code
+    code: 0xFE05
+    kind: touch
+    section: "6.6 Return Key Code"
+    instr_size: [48]
+    doc_span: 0x21
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: tp_mode, offset: 0x13, len: 1, kind: u8, desc: "0x00 key code -> VP int, 0x01 -> VP high byte, 0x02 -> VP low byte, 0x10-0x1F one bit of VP"}
+      - {name: key_code, offset: 0x14, len: 2, kind: u16, desc: "returned key code"}
+      - {name: hold_time, offset: 0x16, len: 1, kind: u8, desc: "in units of 0.1 s; response only when press exceeds it"}
+      - {name: null, offset: 0x17, len: 10, kind: raw}
+    notes: "Documented table ends at 0x20 inclusive (33 bytes), one byte past a 32-byte slot; treat the null length (10) as source-ambiguous. Return frame example: 5AA5 06 83 <vp> 01 <key>."
+
+  - name: ascii_text_input
+    code: 0xFE06
+    kind: touch
+    section: "6.7.1 ASCII Text Input"
+    instr_size: [64]
+    doc_span: 0x40
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: vp_len_max, offset: 0x13, len: 1, kind: u8, desc: "max text length in words, 0x01..0x7B; 0xFFFF terminator, so real space is vp_len_max+1"}
+      - {name: scan_mode, offset: 0x14, len: 1, kind: u8, desc: "0x00 re-input, 0x01 modify existing text"}
+      - {name: lib_id, offset: 0x15, len: 1, kind: u8, desc: "ASCII font index, 0x00 = default"}
+      - {name: font_hor, offset: 0x16, len: 1, kind: u8, desc: "font width in pixels"}
+      - {name: font_ver, offset: 0x17, len: 1, kind: u8, desc: "font height; must be 2x width when lib_id=0x00"}
+      - {name: cursor_color, offset: 0x18, len: 1, kind: u8, desc: "0x00 black, other = white"}
+      - {name: color, offset: 0x19, len: 2, kind: u16}
+      - {name: scan_area_start_x, offset: 0x1B, len: 2, kind: u16}
+      - {name: scan_area_start_y, offset: 0x1D, len: 2, kind: u16}
+      - {name: scan_return_mode, offset: 0x1F, len: 1, kind: u8, desc: "0x55 = save end tag + valid length at (vp-1): high byte 0x5A end / 0x00 busy, low byte length in bytes; 0x00 = none"}
+      - {name: marker_fe, offset: 0x20, len: 1, kind: u8}
+      - {name: scan_area_end_x, offset: 0x21, len: 2, kind: u16}
+      - {name: scan_area_end_y, offset: 0x23, len: 2, kind: u16}
+      - {name: kb_source, offset: 0x25, len: 1, kind: u8, desc: "0x00 keyboard on current page, other = another page"}
+      - {name: pic_kb, offset: 0x26, len: 2, kind: u16}
+      - {name: area_kb, offset: 0x28, len: 8, kind: area}
+      - {name: marker_fe, offset: 0x30, len: 1, kind: u8}
+      - {name: area_kb_position_x, offset: 0x31, len: 2, kind: u16}
+      - {name: area_kb_position_y, offset: 0x33, len: 2, kind: u16}
+      - {name: display_en, offset: 0x35, len: 1, kind: u8, desc: "0x00 normal, 0x01 show asterisks"}
+      - {name: layer_gama, offset: 0x36, len: 1, kind: u8, desc: "transparency 0x00..0xFF, 0x00 = 100% opaque"}
+      - {name: null, offset: 0x37, len: 9, kind: raw}
+    notes: "Key code must be < 0x80 (ASCII); 0x0D is stored as 0x0D 0x0A; 0x00 and 0xFF are disabled. Function keys 0x00F0 cancel, 0x00F1 return, 0x00F2 backspace, 0x00F3 delete, 0x00F4 caps lock, 0x00F7/0x00F8 cursor left/right (page turn for GBK), 0x00F9/0x00FA switch 2/3 keyboard backgrounds."
+
+  - name: gbk_input
+    code: 0xFE06
+    kind: touch
+    section: "6.7.2 GBK Input"
+    instr_size: [64]
+    doc_span: 0x40
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: vp_len_max, offset: 0x13, len: 1, kind: u8, desc: "max text length in words, 0x01..0x7B; 0xFFFF terminator, space is vp_len_max+1"}
+      - {name: scan_mode, offset: 0x14, len: 1, kind: u8, desc: "0x00 re-input, 0x01 modify existing text"}
+      - {name: lib_gbk1, offset: 0x15, len: 1, kind: u8, desc: "GBK font index used after entry, 0x00 = default"}
+      - {name: lib_gbk2, offset: 0x16, len: 1, kind: u8, desc: "GBK font index used before entry"}
+      - {name: font_scale1, offset: 0x17, len: 1, kind: u8, desc: "lib_gbk1 font size (lattice number)"}
+      - {name: font_scale2, offset: 0x18, len: 1, kind: u8, desc: "lib_gbk2 font size (lattice number)"}
+      - {name: cursor_color, offset: 0x19, len: 1, kind: u8, desc: "0x00 black, other = white"}
+      - {name: color0, offset: 0x1A, len: 2, kind: u16, desc: "text color after entry"}
+      - {name: color1, offset: 0x1C, len: 2, kind: u16, desc: "text color during entry"}
+      - {name: py_display_mode, offset: 0x1E, len: 1, kind: u8, desc: "0x00 pinyin on top / characters on bottom line, 0x01 pinyin left / characters right"}
+      - {name: scan_return_mode, offset: 0x1F, len: 1, kind: u8, desc: "0xAA = save end tag + length at (vp-1), 0xFF = none"}
+      - {name: marker_fe, offset: 0x20, len: 1, kind: u8}
+      - {name: scan0_area_start_x, offset: 0x21, len: 2, kind: u16}
+      - {name: scan0_area_start_y, offset: 0x23, len: 2, kind: u16}
+      - {name: scan0_area_end_x, offset: 0x25, len: 2, kind: u16}
+      - {name: scan0_area_end_y, offset: 0x27, len: 2, kind: u16}
+      - {name: scan1_area_start_x, offset: 0x29, len: 2, kind: u16, desc: "pinyin prompt display area, upper left"}
+      - {name: scan1_area_start_y, offset: 0x2B, len: 2, kind: u16}
+      - {name: scan_dis, offset: 0x2D, len: 1, kind: u8, desc: "character spacing during entry, max 8 chars per line"}
+      - {name: zero, offset: 0x2E, len: 1, kind: raw}
+      - {name: kb_source, offset: 0x2F, len: 1, kind: u8, desc: "0x00 keyboard on current page, other = another page"}
+      - {name: marker_fe, offset: 0x30, len: 1, kind: u8}
+      - {name: pic_kb, offset: 0x31, len: 2, kind: u16}
+      - {name: area_kb, offset: 0x33, len: 8, kind: area}
+      - {name: area_kb_position_x, offset: 0x3B, len: 2, kind: u16}
+      - {name: area_kb_position_y, offset: 0x3D, len: 2, kind: u16}
+      - {name: scan_mode2, offset: 0x3F, len: 1, kind: u8, desc: "0x02 pinyin input method, 0x03 phonetic input method"}
+    notes: "Shares tp_code 0xFE06 with ASCII text input; the field layout differs entirely. scan_mode appears twice (0x14 select/re-input, 0x3F input-method). Note the source prints 0x2E as fixed 0x00 placed between scan_dis and kb_source."
+
+  - name: synchrodata_return
+    code: 0xFE08
+    kind: touch
+    section: "6.8 Synchrodata Return"
+    instr_size: [48]
+    doc_span: 0x30
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: tp_on_mode, offset: 0x11, len: 1, kind: u8, desc: "first touch: 0x00 no return, 0x01 read *vp1s for len1 bytes and send in DGUS protocol to UART2"}
+      - {name: vp1s, offset: 0x12, len: 2, kind: u16}
+      - {name: vp1t, offset: 0x14, len: 2, kind: u16}
+      - {name: zero, offset: 0x16, len: 1, kind: raw}
+      - {name: len1, offset: 0x17, len: 1, kind: u8, desc: "bytes; must be even when tp_on_mode=0x01"}
+      - {name: marker_fe, offset: 0x18, len: 1, kind: u8}
+      - {name: tp_on_continue_mode, offset: 0x19, len: 1, kind: u8, desc: "0x00 none, 0x01 read *vp2s for len2 bytes to UART2"}
+      - {name: vp2s, offset: 0x1A, len: 2, kind: u16}
+      - {name: vp2t, offset: 0x1C, len: 2, kind: u16}
+      - {name: zero, offset: 0x1E, len: 1, kind: raw}
+      - {name: len2, offset: 0x1F, len: 1, kind: u8}
+      - {name: marker_fe, offset: 0x20, len: 1, kind: u8}
+      - {name: tp_off_mode, offset: 0x21, len: 1, kind: u8, desc: "release: 0x00 none, 0x01 read *vp3s/VPN for len3 bytes to UART2 (source here re-says *vp2s)"}
+      - {name: vp3s, offset: 0x22, len: 2, kind: u16}
+      - {name: vp3t, offset: 0x24, len: 2, kind: u16}
+      - {name: zero, offset: 0x26, len: 1, kind: raw}
+      - {name: len3, offset: 0x27, len: 1, kind: u8}
+      - {name: reserved, offset: 0x28, len: 8, kind: raw}
+    notes: "Three press states: first press, continuous press, release. T5L DGUS II has only mode 01 - a 0x83 protocol frame written to the UART carries the copy that replaces DGUS 02 mode."
+
+  - name: rotation_adjustment
+    code: 0xFE09
+    kind: touch
+    section: "6.9 Rotation Adjustment"
+    instr_size: [48]
+    doc_span: 0x25
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: data_format, offset: 0x13, len: 1, kind: u8, desc: "0x00 VP int, 0x01 VP high byte, 0x02 VP low byte"}
+      - {name: center_x, offset: 0x14, len: 2, kind: u16}
+      - {name: center_y, offset: 0x16, len: 2, kind: u16}
+      - {name: r0, offset: 0x18, len: 2, kind: u16, desc: "inner diameter"}
+      - {name: r1, offset: 0x1A, len: 2, kind: u16, desc: "outer diameter"}
+      - {name: a0, offset: 0x1C, len: 2, kind: u16, desc: "start angle 0..719, unit 0.5 deg"}
+      - {name: v_begin, offset: 0x1E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x20, len: 1, kind: u8}
+      - {name: a1, offset: 0x21, len: 2, kind: u16, desc: "end angle 0..719, unit 0.5 deg"}
+      - {name: v_end, offset: 0x23, len: 2, kind: u16}
+    notes: "Must be used together with the icon rotation display control; direction is always clockwise. Documented table ends at 0x24 (37 bytes) inside a 48-byte slot."
+
+  - name: sliding_adjustment
+    code: 0xFE0A
+    kind: touch
+    section: "6.10 Sliding Adjustment"
+    instr_size: [32]
+    doc_span: 0x15
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16, desc: "reserved; data is returned at *vp+1: high byte 0x00 increase / 0xFF decrease, low byte step size"}
+      - {name: adj_mode, offset: 0x13, len: 1, kind: u8, desc: "0x00 horizontal, 0x01 vertical"}
+      - {name: step_dis, offset: 0x14, len: 1, kind: u8, desc: "sensitivity 0x01..0xFF"}
+    notes: "Table stops at 0x14 (21 bytes) although the slot is 32; the remaining bytes are undocumented."
+
+  - name: page_sliding
+    code: 0xFE0B
+    kind: touch
+    section: "6.11 Page Sliding"
+    instr_size: [32]
+    doc_span: 0x1E
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: pic_front, offset: 0x11, len: 2, kind: u16, desc: "previous page, 0xFF** = none"}
+      - {name: gest_pic_next, offset: 0x13, len: 2, kind: u16, desc: "next page, 0xFF** = none"}
+      - {name: pic_area_ys, offset: 0x15, len: 2, kind: u16, desc: "Y range valid for sliding"}
+      - {name: pic_area_ye, offset: 0x17, len: 2, kind: u16}
+      - {name: push_speed_set, offset: 0x19, len: 1, kind: u8, desc: "response time 0x01..0xFF in 40 ms units"}
+      - {name: push_dis_set, offset: 0x1A, len: 2, kind: u16, desc: "minimum sliding distance in X"}
+      - {name: fb_en, offset: 0x1C, len: 1, kind: u8, desc: "0x00 no upload, other = upload page ID"}
+      - {name: end_carton_speed, offset: 0x1D, len: 1, kind: u8, desc: "0x00 end without animation; else pixels/DGUS cycle, ~1/20 of horizontal resolution"}
+    notes: "Must have the highest touch priority if other touch controls sit on the page. Field names prefixed gest_ avoid clashing with the header pic_next."
+
+  - name: slide_icon_sel
+    code: 0xFE0C
+    kind: touch
+    section: "6.12 Slide Icon Selection"
+    instr_size: [32]
+    doc_span: 0x20
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area, desc: "trigger-only; must match the icon area of the 0x07 display variable"}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16, desc: "undefined, write FFFF"}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16, desc: "undefined, write FFFF"}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: adj_mode, offset: 0x13, len: 1, kind: u8, desc: "0x00 horizontal, 0x01 vertical sliding"}
+      - {name: tp_page_id_icon, offset: 0x14, len: 2, kind: u16, desc: "icon ID; 0x0000 = undefined"}
+      - {name: reserved, offset: 0x16, len: 10, kind: raw}
+    notes: "Works with the icon page trans (JPEG panning) 0x07 display variable; icon page must be < 4079x4079, <=256 KB compressed (T5L1) / 768 KB (T5L2). The integer at VP+2 can also be written over UART to move the selection."
+
+  - name: bit_button
+    code: 0xFE0D
+    kind: touch
+    section: "6.13 Bit Button"
+    instr_size: [32]
+    doc_span: 0x20
+    fields:
+      - {name: pic_id, offset: 0x00, len: 2, kind: u16}
+      - {name: tp_area, offset: 0x02, len: 8, kind: area}
+      - {name: pic_next, offset: 0x0A, len: 2, kind: u16, desc: "source says 0xFF** = no page switch and also 'must be 0xFF**'"}
+      - {name: pic_on, offset: 0x0C, len: 2, kind: u16}
+      - {name: tp_code, offset: 0x0E, len: 2, kind: u16}
+      - {name: marker_fe, offset: 0x10, len: 1, kind: u8}
+      - {name: vp, offset: 0x11, len: 2, kind: u16}
+      - {name: bit_pos, offset: 0x13, len: 1, kind: u8, desc: "bit position 0x00-0x0F"}
+      - {name: adj_mode, offset: 0x14, len: 1, kind: u8, desc: "0x00 write 0, 0x01 write 1, 0x02 invert, 0x03 1 while pressed / 0 on release"}
+      - {name: null, offset: 0x15, len: 11, kind: raw}
+    notes: "Pairs with the bit-variable icon display control. Example frames for bit15 of VP 0x5000: set 0 -> 5AA5 06 83 5000 01 0000, set 1 -> ...01 8000, inching -> 8000 on press, 0000 on release."
+
+# Where the source contradicts itself or leaves gaps.
+source_conflicts:
+  - "Chapter intro says each touch instruction occupies 16, 32 or 48 bytes, yet the 6.2 (0x3F), 6.7.1 (0x37+9) and 6.7.2 (0x3F) tables span 64 bytes, and 6.6 spans 33 bytes."
+  - "6.1 reserves no code 0x04 or 0x07, and no section documents them."
+  - "6.7.1 and 6.7.2 both use TP_Code 0xFE06 with different layouts; 6.1 lists only 'ASCII Text Input'."
+  - "6.8 tp_off_mode text re-uses '*vp2s' for the release state while the table names vp3s."
+  - "6.10 (sliding adjustment) and 6.11 (page sliding) tables end before the 32-byte slot with no statement about the remaining bytes."
+  - "6.13.1 pic_next row says both '0xFF** means no page switch' and 'Must be 0xFF**'."
+  - "No explicit rule for choosing the 16/32/48-byte size; 13.BIN has no documented per-page allocation, ordering, gaps or padding (contrast ch.7 for 14.BIN)."

@@ -1,0 +1,383 @@
+meta:
+  source: T5L_DGUS_V2.8.pdf
+  section: "3.3 (3.3.1, 3.3.2.4, 3.3.2.5, 3.3.2.6, 3.3.3)"
+  extracted: "2026-11-01"
+  source_lines: "804-1000, 1779-1875, 3.3.3 file download section"
+
+# ---------------------------------------------------------------------------
+# (a) T5LCFG*.CFG hardware configuration file
+# ---------------------------------------------------------------------------
+cfg:
+  name_pattern: "T5LCFG*.CFG"
+  file_size: 128            # last documented byte is 0x7F (0x72 + 14); the document never states a total size
+  file_size_note: >-
+    Derived, not stated: the table's last row is 0x72 with length 14, i.e. 0x72-0x7F, so the file is
+    0x80 = 128 bytes. The document only says the file is "binary data format and can be edited by
+    UltraEdit" and never gives a total length.
+  header:
+    offset: 0x00
+    len: 5
+    value: "T5LC1"          # 0x54 0x35 0x4C 0x43 0x31 - "Recognition configuration, fixed content"
+    note: >-
+      Naming rule: the 6 characters "T5LCFG" are the identification mark and cannot be modified, .CFG is
+      the suffix. Common valid names: T5LCFG landscape.CFG, T5LCFG vertical.CFG, T5LCFG_800480.CFG.
+      "T5L.CFG" is wrong naming.
+  fields:
+    # --- 0x05 common parameter bits -----------------------------------------
+    - {name: uart_crc_check, offset: 0x05, len: 1, kind: u8, bit: 7, values: {0: close, 1: open},
+       notes: "Enables CRC-16 on the UART protocol frames (documented also as CFG 0x05.7)."}
+    - {name: buzzer_music_select, offset: 0x05, len: 1, kind: u8, bit: 6, values: {0: buzzer, 1: music_playback},
+       notes: "Buzzer / music playback selection."}
+    - {name: load_22_at_power_on, offset: 0x05, len: 1, kind: u8, bit: 5, values: {1: load, 0: no_load},
+       notes: "Load 22 file initialisation VP at power-on. Read-only through system variable 0x0080 bit 5."}
+    - {name: touch_variable_auto_upload, offset: 0x05, len: 1, kind: u8, bit: 4, values: {1: on, 0: off},
+       notes: "Touch variable automatic upload; also gates auto-upload of 0xFE** function keys."}
+    - {name: touch_panel_audio, offset: 0x05, len: 1, kind: u8, bit: 3, values: {1: open, 0: close}}
+    - {name: touch_panel_standby_backlight, offset: 0x05, len: 1, kind: u8, bit: 2, values: {1: open, 0: close}}
+    - {name: display_direction, offset: 0x05, len: 1, kind: u8, bit: 1, bits: "1-0",
+       values: {"0b00": "0 deg", "0b01": "90 deg", "0b10": "180 deg", "0b11": "270 deg"},
+       notes: "Full-byte examples: 0x38 = 0 deg, 0x39 = 90 deg, 0x3A = 180 deg, 0x3B = 270 deg (bits 2-6 as used in that example)."}
+    # --- 0x06 system configuration bits --------------------------------------
+    - {name: pwm_output, offset: 0x06, len: 1, kind: u8, bit: 7,
+       values: {0: user_control, 1: pwm_backlight_1khz}, notes: "PWM backlight brightness control, 1 KHz."}
+    - {name: expand_spi_nand_flash, offset: 0x06, len: 1, kind: u8, bit: 6, values: {0: not_expanded, 1: expanded}}
+    - {name: spi_nand_flash_format, offset: 0x06, len: 1, kind: u8, bit: 5,
+       notes: "Set 1 to start SPI NAND Flash format (data will be cleared)."}
+    - {name: spi_nand_flash_density, offset: 0x06, len: 1, kind: u8, bit: 4, values: {0: 1Gbit, 1: 4Gbit}}
+    - {name: erase_all_offchip_flash, offset: 0x06, len: 1, kind: u8, bit: 3,
+       notes: "Set to 1 to erase all off-chip Flash contents."}
+    - {name: ad_return_value_resolution, offset: 0x06, len: 1, kind: u8, bit: 2, values: {0: "12bit", 1: "16bit"},
+       notes: "Also referenced by system variable AD0-AD7 (0x0032)."}
+    - {name: os_cpu_8051_encrypt, offset: 0x06, len: 1, kind: u8, bit: 1, values: {0: unencrypted, 1: encrypted},
+       notes: "Encryption of the OS CPU user 8051 program download; encrypt with the DWIN tool before downloading."}
+    - {name: os_core_running_during_sd_download, offset: 0x06, len: 1, kind: u8, bit: 0,
+       values: {0: not_allowed, 1: running}, notes: "OS core running selection during SD download."}
+    # --- 0x07 - 0x0F ---------------------------------------------------------
+    - {name: music_wae_file_location, offset: 0x07, len: 1, kind: u8, range: "0x00-0x3F",
+       notes: "WAE file location (00-63); .wae packages are named 0-63."}
+    - name: background_icl_id
+      offset: 0x08
+      len: 1
+      kind: u8
+      range: "0x10-0x3F"
+      notes: >-
+        Background image ICL file location: write the ICL font ID here (32.ICL -> 0x20). The document
+        also says 0x10-0x3F (16-63) correspond to 12MB-4MB background image size. An empty CFG file
+        leaves the screen black (weak backlight); check this byte first.
+        The power-on value can no longer be specified through 0x00DE.
+    - {name: tp_report_rate, offset: 0x09, len: 1, kind: u8, range: "0x01-0xFF", default: 0x28,
+       formula: "reporting point rate = 400 Hz / value",
+       notes: "Touch panel reporting point rate."}
+    - name: uart_baud_rate
+      offset: 0x0A
+      len: 2
+      kind: u16
+      byte_order: big
+      range: "max 0x03FF"
+      formula: "baud rate = 3225600 / value"
+      notes: >-
+        Occupies 0x0A 0x0B, written as 0x0A = high byte, 0x0B = low byte (115200 bps -> 0x001C,
+        9600 bps -> 0x0150). The byte order is implied by the worked examples, never stated.
+    - {name: normal_startup_brightness, offset: 0x0C, len: 1, kind: u8, range: "0x00-0x64", unit: "%"}
+    - {name: standby_brightness, offset: 0x0D, len: 1, kind: u8, range: "0x00-0x64", unit: "%"}
+    - {name: wake_up_time_after_standby, offset: 0x0E, len: 2, kind: u16, byte_order: big, range: "0x0001-0xFFFF",
+       unit: "10 ms",
+       notes: "Documented as a 2-byte row at 0x0E; 0x0E 0x0F is called the backlight delay in the summary table."}
+    # --- 0x10 - 0x1F LCD configuration --------------------------------------
+    - {name: display_config_en, offset: 0x10, len: 2, kind: u16, byte_order: big, value: 0x5AA5,
+       access: factory, notes: "0x5AA5 = enable the configuration. Configured at the factory; users need not configure it."}
+    - {name: pclk_phs, offset: 0x12, len: 1, kind: u8, values: {0x00: "PCLK up", 0x01: "PCLK down"},
+       notes: "Data latch phase setting. Only effective while 0x10-0x11 = 0x5AA5."}
+    - {name: pclk_div, offset: 0x13, len: 1, kind: u8, formula: "PCLK frequency (MHz) = 206.4 / PCLK_DIV"}
+    - {name: h_w, offset: 0x14, len: 1, kind: u8, notes: "LCD timing parameter. The manual gives no formula or unit; the values per panel are in the display configuration reference table (3.4) at CFG 0x12-0x1F."}
+    - {name: h_s, offset: 0x15, len: 1, kind: u8, notes: "LCD timing parameter. The manual gives no formula or unit; the values per panel are in the display configuration reference table (3.4) at CFG 0x12-0x1F."}
+    - {name: h_d, offset: 0x16, len: 2, kind: u16, byte_order: big, notes: "Horizontal (X axis) resolution."}
+    - {name: h_e, offset: 0x18, len: 1, kind: u8, notes: "LCD timing parameter. The manual gives no formula or unit; the values per panel are in the display configuration reference table (3.4) at CFG 0x12-0x1F."}
+    - {name: v_w, offset: 0x19, len: 1, kind: u8, notes: "LCD timing parameter. The manual gives no formula or unit; the values per panel are in the display configuration reference table (3.4) at CFG 0x12-0x1F."}
+    - {name: v_s, offset: 0x1A, len: 1, kind: u8, notes: "LCD timing parameter. The manual gives no formula or unit; the values per panel are in the display configuration reference table (3.4) at CFG 0x12-0x1F."}
+    - {name: v_d, offset: 0x1B, len: 2, kind: u16, byte_order: big, notes: "Vertical (Y axis) resolution."}
+    - {name: v_e, offset: 0x1D, len: 1, kind: u8, notes: "LCD timing parameter. The manual gives no formula or unit; the values per panel are in the display configuration reference table (3.4) at CFG 0x12-0x1F."}
+    - {name: tcon_sel, offset: 0x1E, len: 1, kind: u8, values: {0x00: "do not need to configure TCON"}}
+    - {name: reserved_1f, offset: 0x1F, len: 1, kind: raw, value: 0x00, notes: "Reserved, write 0x00."}
+    # --- 0x20 - 0x23 touch panel --------------------------------------------
+    - {name: tp_set_en, offset: 0x20, len: 1, kind: u8, value: 0x5A, access: factory,
+       notes: "0x5A = enable the touch configuration (also gates 0x22 sensitivity). Factory configured; users need not configure it again."}
+    - {name: tp_mode, offset: 0x21, len: 1, kind: u8, bits_high: "7-4", bits_low: "3-0",
+       values_high: {0x0: "4-wire resistive", 0x1: "GT911/GT9271/GT9110 IC capacitive", 0x2: "ILI9881H Incell CTP",
+                     0x3: "ILI capacitive (e.g. ILI2117)", 0x4: "ILI capacitive (e.g. ILI2130)",
+                     0x5: "Betterlife BL8825", 0x6: "Silead GSL1680", 0x7: "Hynitron CST340",
+                     0x8: "ILI231*/251*", 0xF: "5-wire resistive"},
+       values_low: {3: "resistive calibration 0=off 1=on (enabled for SD download)",
+                    2: "X coordinate 0=0..Xmax 1=Xmax..0", 1: "Y coordinate 0=0..Ymax 1=Ymax..0",
+                    0: "X/Y exchange 0=XY 1=YX (CTP only)"},
+       notes: "Standard 4-wire calibration value 0x08 (any 0x08-0x0F, i.e. bit3=1); no calibration 0x00-0x07; 5-wire calibration 0xF8-0xFF, no calibration 0xF0-0xF7."}
+    - name: tp_sense
+      offset: 0x22
+      len: 1
+      kind: u8
+      notes: >-
+        CTP: 0x00-0x1F sensitivity (0x00 lowest, 0x1F highest), default 0x14 (ILI9881 0x01-0x06), 0xFF = no touch.
+        RTP: 0x10-0xFF, smaller = higher precision/lower sensitivity, factory 0x40. Only effective while 0x20 = 0x5A.
+    - {name: tp_freq, offset: 0x23, len: 1, kind: u8, range: "0x00-0x14",
+       notes: "Fixed touch frequency 0x01-0x14 (ILI9881H only); 0x00 = frequency hopping."}
+    # --- 0x24 - 0x26 clock output -------------------------------------------
+    - {name: cko_set_en, offset: 0x24, len: 1, kind: u8, value: 0x5A, notes: "0x5A = enable the configuration."}
+    - {name: cko_en, offset: 0x25, len: 1, kind: u8, value: 0x5A, notes: "0x5A = enable the CKO output function (P3.0)."}
+    - {name: cko_div, offset: 0x26, len: 1, kind: u8, formula: "frequency (MHz) = 825.7536 / CKO_DIV"}
+    # --- 0x27 - 0x2D buzzer --------------------------------------------------
+    - {name: buzz_set_en, offset: 0x27, len: 1, kind: u8, value: 0x5A, notes: "0x5A = enable the configuration."}
+    - {name: buzz_freq_div1, offset: 0x28, len: 1, kind: u8, formula: "buzzer frequency (KHz) = 825.7536 / (BUZZ_Freq_DIV1 * BUZZ_Freq_DIV2)",
+       notes: "The extracted text garbles this formula; it is printed as BUZZ_Freq_DIV1) KHz.825753. 6 / BUZZ_Freq_DIV1. Factory DIV1 = 0x6E."}
+    - {name: buzz_freq_div2, offset: 0x29, len: 2, kind: u16, byte_order: big, value: 0x0BB8,
+       notes: "Factory DIV1 = 0x6E, DIV2 = 0x0BB8 -> 2.5 KHz."}
+    - {name: buzz_freq_duty, offset: 0x2B, len: 2, kind: u16, byte_order: big, value: 0x00F0,
+       formula: "high level duty ratio = BUZZ_Freq_Duty / BUZZ_Freq_DIV2",
+       notes: "Factory 0x00F0 = 8% high level duty ratio; this byte determines buzzer volume."}
+    - {name: buzz_time, offset: 0x2D, len: 1, kind: u8, unit: "10 ms", default: 0x0A,
+       notes: "Buzzing time after touch."}
+    # --- 0x2E - 0x33 power-on init file, clock, picture replace --------------
+    - {name: init_file_set_en, offset: 0x2E, len: 1, kind: u8, value: 0x5A,
+       notes: "0x5A = start configuring the power-on initialisation variable file ID."}
+    - {name: init_file_id, offset: 0x2F, len: 1, kind: u8, default: 0x16,
+       notes: "Power-on initialisation variable file ID. Factory default 0x16 (= 22, the 22.bin slot)."}
+    - {name: sysclk_set_en, offset: 0x30, len: 1, kind: u8, value: 0x5A, notes: "0x5A means this configuration is valid."}
+    - name: ssclk_adj_set
+      offset: 0x31
+      len: 1
+      kind: u8
+      range: "-2 (0xFE) to +2 (0x02)"
+      default: 0x00
+      unit: "1/224"
+      notes: >-
+        System clock adjustment. PLL/CPU main frequency and baud rate constant per value:
+        0xFE 818.3808/204.5952 MHz/6393600; 0xFF 822.0672/205.5168/6422400; 0x00 825.7536/206.4384/5451200;
+        0x01 829.4400/207.3600/6480000; 0x02 833.1364/208.2816/6508800 (as printed; the 0x00 baud
+        constant 5451200 looks like a source typo for 6451200).
+    - {name: picture_replace_en, offset: 0x32, len: 1, kind: u8, value: 0x5A,
+       notes: "0x5A enables picture replacement: image commands first look in the replacement ICL, else in the ICL at 0x08."}
+    - {name: replace_icl_id, offset: 0x33, len: 1, kind: u8,
+       notes: "ID of the ICL file that saves the replaced pictures; 0x00 = no replacement (closed)."}
+    - name: reserved_34
+      offset: 0x34
+      len: 12
+      kind: raw
+      value: 0x00
+      source_off_text: "0x30"
+      notes: >-
+        ADDRESS UNCERTAIN: the table row reads "Reserved 0x30, length 16". That cannot be literal -
+        0x30-0x33 are already assigned (sysclk / picture replace) and 0x40-0x43 hold SD folder settings -
+        so the only free range is 0x34-0x3F (12 bytes). Treat as reserved/padding; the source is wrong here.
+    # --- 0x40 - 0x4A SD download folder --------------------------------------
+    - {name: sd_set_en, offset: 0x40, len: 2, kind: u16, byte_order: big, value: 0x5AA5,
+       notes: "0x5AA5 = set the SD download folder name once; saved in screen Flash, not lost after power off."}
+    - {name: folder_name_len, offset: 0x42, len: 1, kind: u8, range: "0x01-0x08",
+       notes: "Character length of the download folder name."}
+    - {name: folder_name, offset: 0x43, len: 8, kind: text,
+       notes: "Up to 8 ASCII chars, only 0-9 a-z A-Z - _ . Invalid characters fall back to \"DWIN_SET\". Effective after power off + restart."}
+    - {name: reserved_4b, offset: 0x4B, len: 37, kind: raw, value: 0x00, notes: "Reserved, write 0x00 (0x4B-0x6F)."}
+    # --- 0x70 - 0x7F power-on backlight delay -------------------------------
+    - {name: power_on_backlight_delay_en, offset: 0x70, len: 1, kind: u8, value: 0x5A,
+       notes: "0x5A starts the power-on backlight delay lighting time configuration."}
+    - {name: power_on_backlight_delay, offset: 0x71, len: 1, kind: u8, unit: "10 ms", default: 0x0A, range: "0x00-0xFF",
+       notes: "Delay before the backlight lights up; factory 0x0A = 100 ms."}
+    - {name: reserved_72, offset: 0x72, len: 14, kind: raw, value: 0x00,
+       notes: "Listed as \"Undefined / Reserved, write 0x00\" (0x72-0x7F)."}
+  crc:
+    file_field: false
+    note: >-
+      The CFG file carries no CRC of its own. CFG 0x05.7 only switches on CRC-16 checking of the UART
+      protocol frames (polynomial x16+x15+x2+1, CRC-16). The protocol CRC covers the instruction+data
+      bytes only, never the 0x5AA5 frame header nor the length byte.
+    uart_protocol_crc: {algorithm: "CRC-16, x16+x15+x2+1", coverage: "instruction byte + data bytes (frame header 5AA5 and length excluded)"}
+  notes: >-
+    Users may change the fields the manual shows on a green background; parameters shown on a white
+    background are factory values - contact DWIN before touching them. Writing the factory CFG is the
+    remedy for reverse touch, page sliding, white screen or flicker. Downloading an incompatible CFG can
+    make the screen malfunction. CFG 0x05 can also be read/modified at runtime through system variable
+    0x0080 / 0x0081, but a protocol write is not saved after power off.
+  read_only_fields:
+    - display_config_en (0x10-0x11) - factory
+    - tp_set_en (0x20) - factory
+    - load_22_at_power_on (0x05.5) - read-only via system variable interface
+
+# ---------------------------------------------------------------------------
+# (b) T5*.CRC check file
+# ---------------------------------------------------------------------------
+crc_file:
+  name_pattern: "T5*.CRC"
+  file_size: 512            # 0x0150 + 176 = 0x200
+  file_size_note: "Derived from the table: last row 0x0150 length 176 -> 0x200 = 512 bytes."
+  purpose: "Perform a CRC32 check after the SD card download."
+  header:
+    offset: 0x0000
+    len: 4
+    value: "CRC\x10"        # 0x43 0x52 0x43 0x10
+  fields:
+    - {name: crc_result, offset: 0x0004, len: 4, kind: u32, byte_order: big,
+       notes: "Final result of the CRC32 check over the data at the specified check positions, computed in sequence."}
+    - {name: reserved_0008, offset: 0x0008, len: 7, kind: raw, value: 0x00, notes: "Write 0x00."}
+    - {name: os_core_code_verification, offset: 0x000F, len: 1, kind: u8, values: {0x5A: check, other: skip},
+       notes: "0x5A = perform the CRC check of the OS core code, the rest means skip the check."}
+    - name: lib_check_00
+      offset: 0x0010
+      len: 2
+      kind: raw
+      layout: {0: file_id, 1: file_count}
+      notes: >-
+        Entry 0 of the 32 LIB check entries: low byte = ID of the LIB file to be checked, high byte =
+        number of files checked starting at that ID, 0x00 = end of LIB file check.
+    - {name: lib_check_01_31, offset: 0x0012, len: 62, kind: raw, count: 31, entry_len: 2, layout: {0: file_id, 1: file_count},
+       notes: "The remaining 31 defined positions (0x0012-0x004F)."}
+    - name: font_check_00
+      offset: 0x0050
+      len: 2
+      kind: raw
+      layout: {0: font_id, 1: file_count}
+      notes: >-
+        Entry 0 of the 128 font check entries: low byte = font file ID, high byte = number of files to be
+        checked from that ID, 0x00 = end of font file check. Off-chip NOR Flash font size is 256 KB
+        each; off-chip NAND Flash font size is 8 MB and the last file should not be used or verified
+        (bad blocks).
+    - {name: font_check_01_127, offset: 0x0052, len: 254, kind: raw, count: 127, entry_len: 2,
+       notes: "The remaining 127 defined positions (0x0052-0x014F)."}
+    - {name: reserved_0150, offset: 0x0150, len: 176, kind: raw, value: 0x00, notes: "Write 0x00."}
+  algorithm:
+    name: CRC32
+    polynomial: "X32+X26+X23+X22+X16+X12+X11+X10+X8+X7+X5+X4+X2+X+1"
+    polynomial_hex: 0x04C11DB7
+    coverage: >-
+      The regions named by the check entries: the OS core code (0x0010 region of the code image, i.e.
+      starting at 0x1000, length 0x0001-0x7000 per system variable 0x00E0), then the LIB files listed by
+      ID/count and the font files listed by ID/count, taken in sequence; the single result of the whole
+      sequence is stored at 0x0004. The document never states whether the 4 header bytes themselves are
+      included - assume not (header is the fixed magic).
+    coverage_uncertainty: >-
+      The source only says "Specify the check position data, and perform the final result of CRC32 check
+      in sequence"; no initial value, reflection or final-XOR parameters are documented.
+
+# ---------------------------------------------------------------------------
+# (b2) CTPCFG*.CFG capacitive touch panel burning file (same section)
+# ---------------------------------------------------------------------------
+ctpcfg:
+  name_pattern: "CTPCFG*.CFG"
+  file_size: 3844           # 0x0E04 + 508 = 0x1000
+  file_size_note: "Derived: last package ends at 0x0E04 + 508 = 0x1000."
+  header:
+    offset: 0x0000
+    len: 4
+    value: "CTPS"             # 0x43 0x54 0x50 0x53
+  fields:
+    - {name: ctp_ic, offset: 0x0004, len: 2, kind: u16, byte_order: big, values: {0x0001: "GT911/GT9110H"}}
+    - {name: pack_num, offset: 0x0006, len: 1, kind: u8, range: "0x01-0x08", notes: "Number of configured packets."}
+    - {name: pack_delay, offset: 0x0007, len: 1, kind: u8, range: "0x01-0xFF", unit: "1 ms",
+       notes: "Delay after one packet before configuring the next packet."}
+    - {name: reserved_0008, offset: 0x0008, len: 24, kind: raw, value: 0x00, notes: "Reserved, write 0x00."}
+    - {name: pack_1, offset: 0x0020, len: 480, kind: raw, layout: {count: "u16 @0x0020", start_register: "u16 @0x0022", register_data: "476 bytes @0x0024"},
+       notes: "Configuration package 1: number of registers, starting register address, register data."}
+    - {name: pack_2, offset: 0x0200, len: 512, kind: raw, layout: {count: "u16 @0x0200", start_register: "u16 @0x0202", register_data: "508 bytes @0x0204"},
+       notes: "Configuration package 2 (larger data area than package 1)."}
+    - {name: packs_3_to_8, offset: 0x0400, len: 2560, kind: raw, count: 6, entry_len: 512,
+       notes: "Packages 3-8, 512 bytes each, laid out like package 2; package 8 is at 0x0E00 with data at 0x0E04 (508 bytes)."}
+
+# ---------------------------------------------------------------------------
+# (d) 22.bin variable initialisation file
+# ---------------------------------------------------------------------------
+bin22:
+  name_pattern: "22*.BIN"
+  slot: "Fixed storage in the 22 font location."
+  purpose: >-
+    Loads the content of variable addresses 0x2000-0xFFFF at power-on and initialises the 0x1000-0xFFFF
+    variable space. Without it every variable initialises to 0.
+  enable: "CFG 0x05 bit 5 (load 22 file initialisation VP at power-on) = 1."
+  file_id_override: "CFG 0x2E = 0x5A enables CFG 0x2F to select another initialisation file ID (factory 0x16 = 22)."
+  layout: >-
+    Flat array of 16-bit words, one word per variable address, in the same MSB-first word format as the
+    DGUS variable space. No header, no table of contents, no per-variable metadata.
+  offset_formula: "byte_offset(VP) = VP_word_address * 2   (e.g. VP 0x2000 -> file byte 0x4000)"
+  offset_formula_source: >-
+    "DGUS variable address is in word, while in UltraEdit 22.bin is edited by byte. Therefore, when
+    modifying the VP 0x2000 word initial value, you should modify 0x4000 byte address in UltraEdit."
+  byte_order: big    # DGUS screen is MSB mode; WAV/WAE files are LSB and need a byte shift when copied in
+  covered_vp_range: "0x1000-0xFFFF (documented); content of 0x2000-0xFFFF is loaded"
+  known_regions:
+    - {name: cloud_device_description, offset: 0x0800, len: 512,
+       notes: "0x0800-0x09FF byte addresses hold the device description information (VPs 0x0400-0x04FF); handled automatically regardless of whether 22 init is enabled."}
+  editing_rules:
+    - "Generate with DGUS (initial values are written automatically when the project is generated)."
+    - "Edit values with UltraEdit; copy the file to the desktop first, otherwise saving/generating the project overwrites the edits."
+    - "Put it back into the DWIN_SET folder before downloading."
+  example_wav: >-
+    The manual's music example copies WAV data to "the start address of the 22 file at 0x1000" while the VP
+    start address is 0x8000. Those two numbers are inconsistent with byte_offset = VP*2 (0x8000 -> 0x10000),
+    most likely a truncated 0x10000 in the source. Treat the formula as authoritative.
+  notes: "Default file name in the DGUS_SET examples: 22_Config.bin."
+
+# ---------------------------------------------------------------------------
+# (c) SD card download
+# ---------------------------------------------------------------------------
+sd_card:
+  folder: DWIN_SET
+  folder_rules:
+    - "The download files MUST be in a folder named DWIN_SET in the SD card root directory."
+    - "Folders below DWIN_SET cannot be read; other folder names are only recognised if the screen is specially customised or download encryption is used."
+    - "The folder name can be changed in CFG 0x40-0x4A (8 ASCII chars: 0-9 a-z A-Z - _); invalid content falls back to DWIN_SET; effective after power off."
+  card_requirements:
+    - "4 KB sector, FAT32-formatted SD or SDHC card (1-16 GB)."
+    - "Non-DWIN-official cards must be formatted under DOS: format/q <disk>:/fs:fat32/a:4096 (right-click formatting is generally not a complete FAT32 format)."
+    - "Hot swap is not supported; the screen MUST be powered off before inserting or removing the card."
+  steps:
+    - "Power off the screen."
+    - "Create a DWIN_SET folder in the SD card root directory and copy every download file into it (13*.BIN touch, 14*.BIN display, 22*.BIN init, T5LCFG*.CFG, T5*.CRC, ICL/font/WAE/LIB/UIC files)."
+    - "Insert the SD card into the screen."
+    - "Power on. The screen detects the card and checks for a DWIN_SET folder in the root directory."
+    - "The screen shows a blue screen with the download progress and writes the files to FLASH; keep the power supply stable (a power failure can cause a black screen)."
+    - "Wait for the blue screen message \"SD card process END!\"."
+    - "Power off the screen."
+    - "Remove the SD card."
+    - "Power on again - the project is now running from the screen's FLASH."
+  notes: >-
+    The blue screen reports how many files were found; "0 files" during blue-screen downloading usually
+    means the card is not formatted correctly. DWprj.hmi is the only editing file DGUS recognises, cannot
+    be renamed or deleted, and is not required for the download itself.
+
+files:
+  - {pattern: "T5L_UI*.BIN", slot: "kernel firmware", notes: "Underlying kernel firmware program."}
+  - {pattern: "T5L_OS*.BIN", slot: "kernel firmware", notes: "Underlying kernel firmware program."}
+  - {pattern: "DWINOS*.BIN", slot: "DWIN OS program", max_size: null, notes: "DWIN OS program; the code must start at 0x1000."}
+  - {pattern: "T5L51*.BIN", slot: "OS CPU 8051 program", notes: "Standard 8051 platform program; may be encrypted or unencrypted when downloading (CFG 0x06.1)."}
+  - {pattern: "T5L*.BIN", slot: "program configuration or initialization", notes: "LCD screen TCON configuration or initialization procedure."}
+  - {pattern: "<ID 0-79>(optional name).LIB", slot: "NOR Flash data base", max_size: 4096,
+     notes: "Each ID maps to 2 KWords in the 160 KWord on-chip NOR FLASH database; used for user data or DWIN OS program library files. 2 KWords = 4096 bytes per ID (derived)."}
+  - {pattern: "<font ID 00-47>(optional name).BIN/.DZK/.HZK/.GTF", slot: "font file", max_size: 12582912,
+     notes: "Font files 4-12 MB; font ID 00-47; 0# ASCII font library is pre-installed. Single font subspace is 256 KB."}
+  - {pattern: "12*.BIN", slot: "DGUS input method file", notes: "Fixed storage in the 12 font location."}
+  - {pattern: "13*.BIN", slot: "DGUS touch control file", max_size: 262144,
+     notes: "Fixed storage in the 13 font location. Size limit 256 KB."}
+  - {pattern: "14*.BIN", slot: "DGUS display control file", max_size: 262144,
+     notes: "Fixed storage in the 14 font location. Size limit 256 KB, DGUS II format."}
+  - {pattern: "22*.BIN", slot: "DGUS variables initialization file", notes: "Fixed storage in the 22 font location; see bin22."}
+  - {pattern: "<font ID>(optional name).ICL", slot: "JPEG image and icon library", max_size: 12582912,
+     notes: "Must be a DGUSIII-format ICL. Multi-FLASH: one ICL per Flash. DGUS2 V4.0+ kernels require ICL generated by DGUS V7.623+."}
+  - {pattern: "<font ID>(optional name).WAE", slot: "music file", max_size: 16777216,
+     notes: "DGUSII format, generated by DWIN tools. Occupies 16 MB; WAE packages are numbered 0-63, contained .wav entries 0-255."}
+  - {pattern: "<config module ID 0x0000-0xFFFF>(optional name).UIC", slot: "UI configuration file", max_size: 32768,
+     notes: "Each ID corresponds to 32 KB; multi-FLASH: one module per Flash."}
+  - {pattern: "T5LCFG*.CFG", slot: "hardware configuration file", max_size: 128,
+     notes: "Configures CRC status, baud rate, touch sound, touch upload mode, display direction, etc."}
+  - {pattern: "T5*.CRC", slot: "CRC check file", notes: "Performs a CRC32 check after the SD card download."}
+  - {pattern: "*.INI", slot: "resistive touch calibration data", notes: "Downloaded once after a V60+ kernel update on RTP screens (screen is black without it); not part of the CFG table."}
+
+flash_layout_notes:
+  - "16 MB Flash (max 64 MB NOR, or 48 MB NOR + 512 MB NAND) is split into a 4-12 MB font library space (256 KB per font/icon/config slot) and a 4-12 MB background image (.ICL) space."
+  - "Single image inside the ICL: <= 248 KB (T5L1) / <= 760 KB (T5L2); after DGUS compression <= 256 KB / <= 768 KB. Icon library images are limited to 1024*1024."
+  - "NAND Flash expansion must be soldered in the expanded-Flash-3 position; font library IDs 0xC0-0xFF, 8 MB each."
+
+unexplained:
+  - "Byte that selects 64 / 128 / 255 variables per page: NOT documented as a CFG byte. The manual only"
+  - "  describes the modes (2 KB / 4 KB / 8 KB per page = 64/128/255 variables, from 14.BIN sizing) and"
+  - "  treats the mode as a DGUS software / project setting. No address appears anywhere in the CFG table."
+  - "0x34-0x3F: the table's 'Reserved, 0x30, length 16' row contradicts the already-assigned 0x30-0x33."
+  - "CFG total length is never stated; 128 bytes is inferred from the last row (0x72 + 14)."
+  - "CRC32 initial value / reflection / final XOR are not documented; only the polynomial is given."
+  - "The 22.bin WAV example (byte 0x1000 vs VP 0x8000) contradicts the VP*2 formula."
+  - "CTPCFG package 1 has 476 register-data bytes, packages 2-8 have 508; the source does not explain the difference."

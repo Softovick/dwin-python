@@ -1,0 +1,3538 @@
+{
+ "display": {
+  "variable_icon": {
+   "code": 0,
+   "size": 32,
+   "len_dsc": 10,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_min",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_max",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_min",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_max",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "mode",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "layer_mode",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_gamma",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_gamma",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "animation_icon": {
+   "code": 1,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "reset_icon_en",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_stop",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_start",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_stop",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_start",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_end",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "mode",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "layer_mode",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_gamma",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_gamma",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "time",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "display_mode",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "slider_display": {
+   "code": 2,
+   "size": 32,
+   "len_dsc": 12,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_begin",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_end",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x_begin",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x_end",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_id",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x_adj",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "mode",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_mode",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp_data_mode",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "layer_mode",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_gamma",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_gamma",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "artistic_variables": {
+   "code": 3,
+   "size": 32,
+   "len_dsc": 9,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon0",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_mode",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "integer_digits",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "decimal_digits",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp_mode",
+     "offset": 18,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "alignment",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "layer_mode",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_gamma",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_gamma",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "image_animation": {
+   "code": 4,
+   "size": 32,
+   "len_dsc": 5,
+   "fields": [
+    {
+     "name": "fixed",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_begin",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_end",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "frame_time",
+     "offset": 12,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icl_lib_id",
+     "offset": 13,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_end_exp",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "reserved",
+     "offset": 16,
+     "len": 16,
+     "kind": "raw"
+    }
+   ]
+  },
+  "icon_rotation": {
+   "code": 5,
+   "size": 32,
+   "len_dsc": 12,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_id",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_xc",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_yc",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "xc",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "yc",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_begin",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_end",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "al_begin",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "al_end",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp_mode",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "lib_id",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "mode",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "bit_icon": {
+   "code": 6,
+   "size": 32,
+   "len_dsc": 12,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp_aux",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "act_bit_set",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "display_mode",
+     "offset": 12,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "move_mode",
+     "offset": 13,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_mode",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon0s",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon0e",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon1s",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon1e",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "dis_mov",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "filter_set",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "icon_page_tran": {
+   "code": 7,
+   "size": 32,
+   "len_dsc": 9,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 8,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "disp_mode",
+     "offset": 9,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 10,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "move_mode",
+     "offset": 11,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_id",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area",
+     "offset": 14,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "reserved",
+     "offset": 22,
+     "len": 9,
+     "kind": "raw"
+    }
+   ]
+  },
+  "icon_overlay": {
+   "code": 8,
+   "size": 32,
+   "len_dsc": 9,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "wide_x",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "wide_y",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "dim_set",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "disp_mode",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "filter_set",
+     "offset": 18,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp_page",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "reserved",
+     "offset": 20,
+     "len": 4,
+     "kind": "raw"
+    }
+   ]
+  },
+  "batch_variable_icon": {
+   "code": 9,
+   "size": 32,
+   "len_dsc": 6,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp1",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp2",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "data_num",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_source",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "icon_id",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "reserved",
+     "offset": 18,
+     "len": 14,
+     "kind": "raw"
+    }
+   ]
+  },
+  "data_variables": {
+   "code": 16,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "lib_id",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_size",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "alignment",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "integer_digits",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "decimal_places",
+     "offset": 18,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "variable_data_type",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "len_unit",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "string_unit",
+     "offset": 21,
+     "len": 11,
+     "kind": "text"
+    }
+   ]
+  },
+  "text_display": {
+   "code": 17,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area",
+     "offset": 14,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "text_length",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "font0_id",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font1_id",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_x_dots",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_y_dots",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "encode_mode",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "hor_dis",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "ver_dis",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "undefined",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "rtc_display_text": {
+   "code": 18,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "sub_type",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "lib_id",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_width",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "string_code",
+     "offset": 16,
+     "len": 16,
+     "kind": "text"
+    }
+   ]
+  },
+  "rtc_display_watch": {
+   "code": 18,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "sub_type",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_hour",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_hour_central_x",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_hour_central_y",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_minute",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_minute_central_x",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_minute_central_y",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_second",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_second_central_x",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_second_central_y",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "icon_lib",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "undefined",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "hex_data": {
+   "code": 19,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "mode",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "lib_id",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_x",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "string_code",
+     "offset": 17,
+     "len": 15,
+     "kind": "text"
+    }
+   ]
+  },
+  "text_scroll": {
+   "code": 20,
+   "size": 32,
+   "len_dsc": 12,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "rolling_mode",
+     "offset": 8,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "rolling_dis",
+     "offset": 9,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "adjust_mode",
+     "offset": 10,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "run_control",
+     "offset": 11,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "color",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area",
+     "offset": 14,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "font0_id",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font1_id",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_x_dots",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_y_dots",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "encode_mode",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "text_dis",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "speed_set",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "undefined",
+     "offset": 29,
+     "len": 3,
+     "kind": "raw"
+    }
+   ]
+  },
+  "data_window": {
+   "code": 21,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_min",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_max",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "num_i",
+     "offset": 12,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "num_f",
+     "offset": 13,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "num_digit",
+     "offset": 14,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "display_mode",
+     "offset": 15,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "x",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "step_adj",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "font0_x_dots",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font0_y_dots",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font0_color",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "font1_x_dots",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font1_y_dots",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font1_color",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "font_lib",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "undefined",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "dgusii_text": {
+   "code": 22,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "undefined",
+     "offset": 14,
+     "len": 2,
+     "kind": "raw"
+    },
+    {
+     "name": "area",
+     "offset": 16,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "text_length",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "lib_id",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "display_mode",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "hor_dis",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "ver_dis",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "align_mode",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "roll_character": {
+   "code": 23,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "adj_mod",
+     "offset": 8,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "data_mod",
+     "offset": 9,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp_string",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_min",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_max",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "display_mode",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "speed_set",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_id",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "line_height0",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "line_height1",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "line_height2",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "line_height3",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "dim_no_select",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "height_sel",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font1_2",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font3_4",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "gtf_icon_font": {
+   "code": 24,
+   "size": 32,
+   "len_dsc": 11,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "gtf_id",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "font_id",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area",
+     "offset": 16,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "hor_dis",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "ver_dis",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "display_mode",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "undefined",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "real_time_curves": {
+   "code": 32,
+   "size": 32,
+   "len_dsc": 11,
+   "fields": [
+    {
+     "name": "mode",
+     "offset": 6,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "display_flags",
+     "offset": 7,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "area",
+     "offset": 8,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "y_central",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vd_central",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "mul_y",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "chanel",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "dis_hor",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pixel_scale",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "reserved",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "basic_graphics": {
+   "code": 33,
+   "size": 32,
+   "len_dsc": 8,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area",
+     "offset": 8,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "dashed_line_en",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "dash_set",
+     "offset": 17,
+     "len": 4,
+     "kind": "raw"
+    },
+    {
+     "name": "pixel_scale",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "undefined",
+     "offset": 22,
+     "len": 10,
+     "kind": "raw"
+    }
+   ]
+  },
+  "process_bar": {
+   "code": 35,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "xe",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "ye",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "border_color",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "fg_color",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "bg_color",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_max",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_min",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "mode",
+     "offset": 26,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "direction",
+     "offset": 27,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "data_type",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "reserved",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp_rt",
+     "offset": 30,
+     "len": 2,
+     "kind": "u16"
+    }
+   ]
+  },
+  "zone_scrolling": {
+   "code": 36,
+   "size": 32,
+   "len_dsc": 7,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "xe",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "ye",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "dis_move",
+     "offset": 16,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "mode_move",
+     "offset": 18,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "qr_code": {
+   "code": 37,
+   "size": 32,
+   "len_dsc": 6,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "unit_pixels",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "fix_mode",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "reserved",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "brightness": {
+   "code": 38,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area",
+     "offset": 8,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "reserved",
+     "offset": 16,
+     "len": 16,
+     "kind": "raw"
+    }
+   ]
+  },
+  "data_transmit": {
+   "code": 48,
+   "size": 32,
+   "len_dsc": 13,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "auto_com_en",
+     "offset": 8,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "reserved",
+     "offset": 9,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "predefined_data",
+     "offset": 10,
+     "len": 22,
+     "kind": "raw"
+    }
+   ]
+  },
+  "video": {
+   "code": 49,
+   "size": 32,
+   "len_dsc": 8,
+   "fields": [
+    {
+     "name": "vp",
+     "offset": 6,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "x",
+     "offset": 8,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "y",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "wide_x",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "wide_y",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "fps_video",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "type_video",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "file_id_icl",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "file_id_wae",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "reserved",
+     "offset": 22,
+     "len": 10,
+     "kind": "raw"
+    }
+   ]
+  }
+ },
+ "touch": {
+  "data_input": {
+   "code": 65024,
+   "size": 64,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_type",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "n_int",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "n_dot",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "cursor_x",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "cursor_y",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "lib_id",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_hor",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "cursor_color",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "hide_en",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 32,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "kb_source",
+     "offset": 33,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_kb",
+     "offset": 34,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area_kb",
+     "offset": 36,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "position_x",
+     "offset": 44,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "position_y",
+     "offset": 46,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 48,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "limite_en",
+     "offset": 49,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "v_min",
+     "offset": 50,
+     "len": 4,
+     "kind": "u32"
+    },
+    {
+     "name": "v_max",
+     "offset": 54,
+     "len": 4,
+     "kind": "u32"
+    },
+    {
+     "name": "return_set",
+     "offset": 58,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "return_vp",
+     "offset": 59,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "return_data",
+     "offset": 61,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "layer_gama",
+     "offset": 63,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "popup_menu": {
+   "code": 65025,
+   "size": 48,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp_mode",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_menu",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area_menu",
+     "offset": 22,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "menu_position_x",
+     "offset": 30,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 32,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "menu_position_y",
+     "offset": 33,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "translucent",
+     "offset": 35,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": null,
+     "offset": 36,
+     "len": 12,
+     "kind": "raw"
+    }
+   ]
+  },
+  "incremental_adjustment": {
+   "code": 65026,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp_mode",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "adj_mode",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "return_mode",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "adj_step",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_min",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_max",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "key_mode",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": null,
+     "offset": 29,
+     "len": 3,
+     "kind": "raw"
+    }
+   ]
+  },
+  "drag_adjustment": {
+   "code": 65027,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "adj_mode",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "area_adj",
+     "offset": 20,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "v_begin",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_end",
+     "offset": 30,
+     "len": 2,
+     "kind": "u16"
+    }
+   ]
+  },
+  "return_key_code": {
+   "code": 65029,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_mode",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "key_code",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "hold_time",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": null,
+     "offset": 23,
+     "len": 10,
+     "kind": "raw"
+    }
+   ]
+  },
+  "ascii_text_input": {
+   "code": 65030,
+   "size": 64,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp_len_max",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "scan_mode",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "lib_id",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_hor",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_ver",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "cursor_color",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "color",
+     "offset": 25,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan_area_start_x",
+     "offset": 27,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan_area_start_y",
+     "offset": 29,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan_return_mode",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 32,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "scan_area_end_x",
+     "offset": 33,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan_area_end_y",
+     "offset": 35,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "kb_source",
+     "offset": 37,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_kb",
+     "offset": 38,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area_kb",
+     "offset": 40,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 48,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "area_kb_position_x",
+     "offset": 49,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area_kb_position_y",
+     "offset": 51,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "display_en",
+     "offset": 53,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "layer_gama",
+     "offset": 54,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": null,
+     "offset": 55,
+     "len": 9,
+     "kind": "raw"
+    }
+   ]
+  },
+  "gbk_input": {
+   "code": 65030,
+   "size": 64,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp_len_max",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "scan_mode",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "lib_gbk1",
+     "offset": 21,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "lib_gbk2",
+     "offset": 22,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_scale1",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "font_scale2",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "cursor_color",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "color0",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "color1",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "py_display_mode",
+     "offset": 30,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "scan_return_mode",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 32,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "scan0_area_start_x",
+     "offset": 33,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan0_area_start_y",
+     "offset": 35,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan0_area_end_x",
+     "offset": 37,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan0_area_end_y",
+     "offset": 39,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan1_area_start_x",
+     "offset": 41,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan1_area_start_y",
+     "offset": 43,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan_dis",
+     "offset": 45,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "zero",
+     "offset": 46,
+     "len": 1,
+     "kind": "raw"
+    },
+    {
+     "name": "kb_source",
+     "offset": 47,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 48,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_kb",
+     "offset": 49,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area_kb",
+     "offset": 51,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "area_kb_position_x",
+     "offset": 59,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "area_kb_position_y",
+     "offset": 61,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "scan_mode2",
+     "offset": 63,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "synchrodata_return": {
+   "code": 65032,
+   "size": 48,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "tp_on_mode",
+     "offset": 17,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp1s",
+     "offset": 18,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp1t",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "zero",
+     "offset": 22,
+     "len": 1,
+     "kind": "raw"
+    },
+    {
+     "name": "len1",
+     "offset": 23,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 24,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "tp_on_continue_mode",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp2s",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp2t",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "zero",
+     "offset": 30,
+     "len": 1,
+     "kind": "raw"
+    },
+    {
+     "name": "len2",
+     "offset": 31,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 32,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "tp_off_mode",
+     "offset": 33,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp3s",
+     "offset": 34,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "vp3t",
+     "offset": 36,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "zero",
+     "offset": 38,
+     "len": 1,
+     "kind": "raw"
+    },
+    {
+     "name": "len3",
+     "offset": 39,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "reserved",
+     "offset": 40,
+     "len": 8,
+     "kind": "raw"
+    }
+   ]
+  },
+  "rotation_adjustment": {
+   "code": 65033,
+   "size": 48,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "data_format",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "center_x",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "center_y",
+     "offset": 22,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "r0",
+     "offset": 24,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "r1",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "a0",
+     "offset": 28,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_begin",
+     "offset": 30,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 32,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "a1",
+     "offset": 33,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "v_end",
+     "offset": 35,
+     "len": 2,
+     "kind": "u16"
+    }
+   ]
+  },
+  "sliding_adjustment": {
+   "code": 65034,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "adj_mode",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "step_dis",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "page_sliding": {
+   "code": 65035,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "pic_front",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "gest_pic_next",
+     "offset": 19,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_area_ys",
+     "offset": 21,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_area_ye",
+     "offset": 23,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "push_speed_set",
+     "offset": 25,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "push_dis_set",
+     "offset": 26,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "fb_en",
+     "offset": 28,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "end_carton_speed",
+     "offset": 29,
+     "len": 1,
+     "kind": "u8"
+    }
+   ]
+  },
+  "slide_icon_sel": {
+   "code": 65036,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "adj_mode",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "tp_page_id_icon",
+     "offset": 20,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "reserved",
+     "offset": 22,
+     "len": 10,
+     "kind": "raw"
+    }
+   ]
+  },
+  "bit_button": {
+   "code": 65037,
+   "size": 32,
+   "fields": [
+    {
+     "name": "pic_id",
+     "offset": 0,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_area",
+     "offset": 2,
+     "len": 8,
+     "kind": "area"
+    },
+    {
+     "name": "pic_next",
+     "offset": 10,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "pic_on",
+     "offset": 12,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "tp_code",
+     "offset": 14,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "marker_fe",
+     "offset": 16,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "vp",
+     "offset": 17,
+     "len": 2,
+     "kind": "u16"
+    },
+    {
+     "name": "bit_pos",
+     "offset": 19,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": "adj_mode",
+     "offset": 20,
+     "len": 1,
+     "kind": "u8"
+    },
+    {
+     "name": null,
+     "offset": 21,
+     "len": 11,
+     "kind": "raw"
+    }
+   ]
+  }
+ }
+}
