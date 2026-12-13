@@ -73,7 +73,7 @@ exercise the 256 KiB slot workaround.
 Every tag builds a GitHub Release with:
 
 * the package/executables for this implementation;
-* `firmware.img` and `DWIN_SET.zip` for the 480×320 T5L1 demo panel;
+* `firmware.img.gz` (gunzip before writing) and `DWIN_SET.zip` for the 480×320 T5L1 demo panel;
 * a demo bundle (`demo/`, `ui.json`, `lang.json`).
 
 The image contains `T5LCFG.CFG` for that demo panel. For another panel replace the CFG

@@ -26,7 +26,8 @@ jobs:
           python -m dwin.cli build demo/project.yaml out
           python -m dwin.cli disk out/DWIN_SET firmware.img --size 64 --with-cfg
           mkdir -p dist
-          cp firmware.img dist/
+          gzip -9 firmware.img
+          cp firmware.img.gz dist/
           (cd out && zip -r ../dist/DWIN_SET.zip DWIN_SET)
           zip -r dist/dwin-python-demo.zip demo out/ui.json out/lang.json
       - name: Publish
@@ -35,7 +36,7 @@ jobs:
           files: |
             dist/*.whl
             dist/*.tar.gz
-            dist/firmware.img
+            dist/firmware.img.gz
             dist/DWIN_SET.zip
             dist/dwin-python-demo.zip
           generate_release_notes: true
