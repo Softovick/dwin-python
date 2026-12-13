@@ -113,16 +113,20 @@ def _slot_range(spec: str):
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    port = args.port
-    if not port or port == "auto":
-        from dwin.discovery import candidates, find_display
+    # build/disk are offline; only --detect needs a panel
+    offline = args.cmd in ("build", "disk") and not getattr(args, "detect", False)
+    d = None
+    if not offline:
+        port = args.port
+        if not port or port == "auto":
+            from dwin.discovery import candidates, find_display
 
-        port = find_display(args.baudrate)
-        if not port:
-            ap = ", ".join(candidates()) or "none"
-            raise SystemExit(f"no DWIN display answered; tried: {ap}\n"
-                             f"pass -p <name> if the panel is on another port")
-    d = DWIN(port, args.baudrate, crc=args.crc)
+            port = find_display(args.baudrate)
+            if not port:
+                ap = ", ".join(candidates()) or "none"
+                raise SystemExit(f"no DWIN display answered; tried: {ap}\n"
+                                 f"pass -p <name> if the panel is on another port")
+        d = DWIN(port, args.baudrate, crc=args.crc)
     try:
         if args.cmd == "info":
             print("version   :", d.version())
@@ -227,7 +231,8 @@ def main(argv=None) -> int:
             d.end_update()
             print("sent")
     finally:
-        d.close()
+        if d is not None:
+            d.close()
     return 0
 
 
