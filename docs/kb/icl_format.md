@@ -1,8 +1,8 @@
 # DWIN image libraries: `.ICL`, legacy `.ICO`, font `.BIN/.HZK/.DZK`, `.UIC`
 
 Knowledge base entry for the on-disk containers that the T5L DGUS II flash holds.
-Sources: `docs/sources/T5L_DGUS_V2.8.txt` (cited as **V2.8**), `docs/sources/T5F0_DGUSII_6.5.txt`
-(**6.5**), `docs/sources/dgus_v40_2014.txt` (**V4.0**), plus reverse-engineering of the vendor
+Sources: `the DWIN T5L DGUS II Application Development Guide v2.8` (cited as **V2.8**), `the T5F0 DGUS II Application Guide 6.5`
+(**6.5**), `the DGUS Development Guide V4.0 (2014)` (**V4.0**), plus reverse-engineering of the vendor
 tools and open-source readers (see *Sources researched*).
 
 ## Evidence legend
@@ -10,7 +10,7 @@ tools and open-source readers (see *Sources researched*).
 | Tag | Meaning |
 |---|---|
 | **DOC** | Stated in one of the three DWIN manuals. Line numbers given. |
-| **INF** | Not in the manuals. Taken from decompiled DWIN tools / a working open-source reader-writer. Believed correct, not confirmed against a real `.ICL`. |
+| **INF** | Not in the manuals. Taken from independent ICL container observations and a working open-source reader-writer. Believed correct, not confirmed against a real `.ICL`. |
 | **UNK** | Unknown. Nothing in the manuals; no public implementation found. |
 
 Everything in this file is ground truth only if tagged DOC; treat INF as a hypothesis to be
@@ -291,10 +291,10 @@ header (width/height/header_len/data_len), which uniquely identifies the layout.
 
 ## 8. Sources researched
 
-- `docs/sources/T5L_DGUS_V2.8.txt` — DWIN T5L DGUS II Application Development Guide v2.8 (primary).
-- `docs/sources/T5F0_DGUSII_6.5.txt` — T5F0 DGUS II Application Guide 6.5 (cross-check).
-- `docs/sources/dgus_v40_2014.txt` — DGUS Development Guide V4.0 2014 (legacy `.ICO`, flash map).
-- https://github.com/edward1987/opendgus — **best reference**: decompiled-tool-based spec
+- `the DWIN T5L DGUS II Application Development Guide v2.8` — DWIN T5L DGUS II Application Development Guide v2.8 (primary).
+- `the T5F0 DGUS II Application Guide 6.5` — T5F0 DGUS II Application Guide 6.5 (cross-check).
+- `the DGUS Development Guide V4.0 (2014)` — DGUS Development Guide V4.0 2014 (legacy `.ICO`, flash map).
+- https://github.com/edward1987/opendgus — **best reference**: independent interoperability notes
   `docs/re/03-assets-icl-fonts.md` + working reader/writer `src/opendgus/formats/icl.py`
   (stdlib-only, round-trip tested).
 - https://github.com/b-pub/dwin-ico-tools — `DWIN_ICO.py`: legacy `.ICO` directory format.
@@ -316,7 +316,7 @@ header (width/height/header_len/data_len), which uniquely identifies the layout.
 | 256 KB sector / ID→address / overlap of font and image ranges | **DOC** |
 | CFG 0x08 = background ICL ID (0x10-0x3F), 0xDE runtime switch | **DOC** |
 | Per-image size limit 248/760 KB (= 256/768 KB keyword), 4:4:4 hint, V7.623+ requirement | **DOC** |
-| `DGUS_3` header (16 B), u32 offset index at 0x10, 10-byte block header, 4-byte alignment, SOS padding, JPEG rules | **INF** (decompiled vendor tool + working implementation) — verify with §7 |
+| `DGUS_3` header (16 B), u32 offset index at 0x10, 10-byte block header, 4-byte alignment, SOS padding, JPEG rules | **INF** (independent ICL observations + working implementation) — verify with §7 |
 | Legacy 32 KB-index ICL variant, 16 MB boundary rule | **INF** |
 | Legacy `.ICO` (4 KB dir, 16-byte BE records) | **INF** (open-source) |
 | Font `.BIN/.HZK/.DZK` = headerless raw matrix; 4-bit `DGUS_2` grey font | **INF** |

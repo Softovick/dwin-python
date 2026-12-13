@@ -1,6 +1,6 @@
 # T5L DGUS II configuration files: T5LCFG*.CFG, T5*.CRC, 22*.BIN, SD download
 
-Source: `docs/sources/T5L_DGUS_V2.8.txt` (T5L DGUS II Application Development Guide v2.8), sections
+Source: `the DWIN T5L DGUS II Application Development Guide v2.8` (T5L DGUS II Application Development Guide v2.8), sections
 3.3.1, 3.3.2.4, 3.3.2.5, 3.3.2.6 and 3.3.3. Machine-readable form: `docs/kb/cfg_file.yaml`.
 Everything below is quoted or derived from that text; derived numbers are marked.
 

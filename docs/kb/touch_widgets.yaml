@@ -1,5 +1,5 @@
 # DWIN T5L DGUS II - chapter 6 "Touch Variable Configuration (13.BIN)"
-# Source: docs/sources/T5L_DGUS_V2.8.txt lines 4276-5578.
+# Reference: the DWIN T5L DGUS II Application Development Guide v2.8 the touch-control chapter.
 # Every offset/length below is transcribed from the "X.Y.1 Instruction Storage Format" tables.
 # Conventions: fields named marker_fe / zero / null / reserved hold the documented fixed
 # values 0xFE / 0x00 / 0x00 / 0x00. Point coordinates stored as one 4-byte pair (x, y) in the

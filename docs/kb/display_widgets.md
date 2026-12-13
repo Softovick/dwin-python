@@ -1,6 +1,6 @@
 # Chapter 7 — Display Variables (14.BIN)
 
-From `docs/sources/T5L_DGUS_V2.8.txt` chapter 7 (lines 5578–10526); structured form in `display_widgets.yaml`.
+From `the DWIN T5L DGUS II Application Development Guide v2.8` chapter 7 (chapter 7); structured form in `display_widgets.yaml`.
 ## Instruction record (32 bytes each)
 
 | Byte | Field | Size | Meaning |

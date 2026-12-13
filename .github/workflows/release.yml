@@ -29,7 +29,7 @@ jobs:
           gzip -9 firmware.img
           cp firmware.img.gz dist/
           (cd out && zip -r ../dist/DWIN_SET.zip DWIN_SET)
-          zip -r dist/dwin-python-demo.zip demo out/ui.json out/lang.json
+          zip -r dist/dwin-python-demo.zip demo out/DWIN_SET out/ui.json out/lang.json
       - name: Publish
         uses: softprops/action-gh-release@v2
         with:

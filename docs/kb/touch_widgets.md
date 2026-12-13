@@ -1,7 +1,7 @@
 # Touch variables — 13.BIN (chapter 6)
 
 Structured data: `touch_widgets.yaml` (13 widgets, 230 fields, offsets per each `X.Y.1`
-Instruction Storage Format table). Source: `docs/sources/T5L_DGUS_V2.8.txt:4276-5578`.
+Instruction Storage Format table). Source: `the DWIN T5L DGUS II Application Development Guide v2.8`.
 
 ## Instruction layout
 
